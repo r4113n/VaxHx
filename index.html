@@ -104,6 +104,7 @@
         });
       })
       .catch(function () {
+        document.getElementById("loading").hidden = true;
         if (cameBackFromAuth || sessionStarted) {
           showError("Could not load your patient record. Please sign in again.");
         }
