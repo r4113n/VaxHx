@@ -134,7 +134,7 @@
         <p id="vaccine-loading" role="status" aria-live="polite">Loading your immunization records…</p>
         <p id="empty-state" hidden>The connected system has no matching immunization records for you.</p>
         <div id="history-content" hidden>
-          <div class="table-wrap">
+          <div id="history-table" class="table-wrap">
             <table>
               <caption class="visually-hidden">Immunization records retrieved from your connected healthcare system</caption>
               <thead><tr><th scope="col">Vaccine</th><th scope="col">Date administered</th></tr></thead>
@@ -266,11 +266,13 @@
 
         document.getElementById("vaccine-loading").hidden = true;
         document.getElementById("summary-count").textContent = String(immunizationEntries.length);
+        document.getElementById("history-content").hidden = false;
         if (!immunizationEntries.length) {
           document.getElementById("empty-state").hidden = false;
+          document.getElementById("history-table").hidden = true;
+          document.getElementById("view-all").hidden = true;
           return;
         }
-        document.getElementById("history-content").hidden = false;
         document.getElementById("view-all").hidden = immunizationEntries.length <= 5;
         renderImmunizations();
       }).catch(function () {
