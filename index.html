@@ -32,6 +32,8 @@
     .view-badge { align-self: flex-start; white-space: nowrap; border: 1px solid #b8d3cc; background: var(--mint); color: #254c50; border-radius: 999px; padding: 0.35rem 0.75rem; font-size: 0.875rem; font-weight: 700; }
     .eyebrow { margin: 0 0 0.8rem; color: var(--muted); font-size: 0.82rem; font-weight: 750; letter-spacing: 0.09em; text-transform: uppercase; }
     .panel { background: #fff; border: 1px solid var(--line); border-radius: 1rem; padding: clamp(1rem, 3vw, 1.5rem); margin: 0 0 1rem; }
+    .record-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; align-items: stretch; }
+    .record-overview > .panel { min-width: 0; }
     h2 { color: #263f4b; font-size: 1.25rem; line-height: 1.25; margin: 0 0 1rem; }
     .summary { background: var(--mint); border-color: #c4dbd5; }
     .summary-number { color: var(--slate); font-size: clamp(2.3rem, 8vw, 3.1rem); font-weight: 750; line-height: 1; margin: 0; font-variant-numeric: tabular-nums; }
@@ -73,6 +75,9 @@
     dialog textarea { width: 100%; min-height: 13rem; resize: vertical; border: 1px solid #9fb3ba; border-radius: 0.55rem; padding: 0.75rem; color: #20343f; background: #fff; }
     .dialog-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1rem; }
     .dialog-message { min-height: 1.5rem; color: #254c50; }
+    @media (max-width: 42rem) {
+      .record-overview { grid-template-columns: 1fr; }
+    }
     @media (max-width: 34rem) {
       body { padding: 0.5rem; }
       .app-shell { border-radius: 0.8rem; padding: 0.85rem; }
@@ -105,22 +110,24 @@
         <span class="view-badge">Patient View</span>
       </header>
 
-      <section class="panel" aria-labelledby="identity-heading">
-        <h2 id="identity-heading" class="eyebrow">My Information</h2>
-        <dl class="identity-grid">
-          <dt>Name</dt><dd id="name"></dd>
-          <dt>Gender</dt><dd id="gender"></dd>
-          <dt>Date of Birth</dt><dd id="birth-date"></dd>
-          <dt>Age</dt><dd id="age"></dd>
-        </dl>
-      </section>
+      <div class="record-overview">
+        <section class="panel" aria-labelledby="identity-heading">
+          <h2 id="identity-heading" class="eyebrow">My Information</h2>
+          <dl class="identity-grid">
+            <dt>Name</dt><dd id="name"></dd>
+            <dt>Gender</dt><dd id="gender"></dd>
+            <dt>Date of Birth</dt><dd id="birth-date"></dd>
+            <dt>Age</dt><dd id="age"></dd>
+          </dl>
+        </section>
 
-      <section class="panel summary" aria-labelledby="summary-heading">
+        <section class="panel summary" aria-labelledby="summary-heading">
         <h2 id="summary-heading" class="eyebrow">Immunization Summary</h2>
         <p id="summary-count" class="summary-number" aria-live="polite">—</p>
         <p class="summary-label">Recorded immunizations</p>
-        <p class="summary-note">Records retrieved from your connected healthcare system. This may not include every vaccination you have received.</p>
-      </section>
+          <p class="summary-note">Records retrieved from your connected healthcare system. This may not include every vaccination you have received.</p>
+        </section>
+      </div>
 
       <section class="panel" aria-labelledby="history-heading">
         <h2 id="history-heading" class="eyebrow" tabindex="-1">My Vaccine History</h2>
@@ -227,7 +234,7 @@
       document.getElementById("record").hidden = false;
       document.getElementById("name").textContent = formatName(patient);
       document.getElementById("gender").textContent = patient.gender || "Not recorded";
-      document.getElementById("birth-date").textContent = patient.birthDate || "Not recorded";
+      document.getElementById("birth-date").textContent = formatBirthDate(patient.birthDate);
       document.getElementById("age").textContent = formatAge(patient.birthDate);
     }
 
@@ -662,6 +669,38 @@
       var given = Array.isArray(name.given) ? name.given.join(" ") : "";
       var family = name.family || "";
       return (given + " " + family).trim() || "Name not recorded";
+    }
+
+    // Reads Patient.birthDate and formats full dates like April 12, 1986;
+    // patients see a clear fallback for missing dates and the year for partial dates.
+    function formatBirthDate(birthDate) {
+      if (!birthDate) {
+        return "Not recorded";
+      }
+      var parts = birthDate.split("-");
+      var year = Number(parts[0]);
+      var month = Number(parts[1] || 0);
+      var day = Number(parts[2] || 0);
+      if (!year || (parts.length > 1 && (!month || month > 12)) || (parts.length > 2 && (!day || day > 31))) {
+        return birthDate;
+      }
+      if (parts.length === 1) {
+        return String(year);
+      }
+      if (parts.length === 2) {
+        var monthDate = new Date(Date.UTC(year, month - 1, 1));
+        return new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric", timeZone: "UTC" }).format(monthDate);
+      }
+      var date = new Date(Date.UTC(year, month - 1, day));
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+        return birthDate;
+      }
+      return new Intl.DateTimeFormat(undefined, {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        timeZone: "UTC"
+      }).format(date);
     }
 
     // Reads Patient.birthDate and today's date to display the patient's age in years.
