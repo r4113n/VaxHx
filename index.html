@@ -335,13 +335,16 @@
         vaccineName.textContent = label;
         vaccineCell.appendChild(vaccineName);
         vaccineCell.appendChild(document.createElement("br"));
+        var recordDetails = getImmunizationDetails(resource);
+        recordDetails.filter(function (detail) {
+          return detail.label === "Dose" || detail.label === "Series";
+        }).forEach(function (detail) {
+          appendRecordDetail(vaccineCell, detail.label, detail.value);
+        });
         var status = document.createElement("span");
         status.className = "record-status";
         status.textContent = "Recorded";
         vaccineCell.appendChild(status);
-        getImmunizationDetails(resource).forEach(function (detail) {
-          appendRecordDetail(vaccineCell, detail.label, detail.value);
-        });
 
         var dateCell = document.createElement("td");
         var date = resource.occurrenceDateTime || resource.effectiveDateTime || resource.issued || resource.recorded || "";
@@ -353,6 +356,11 @@
         } else {
           dateCell.textContent = "Date not recorded";
         }
+        recordDetails.filter(function (detail) {
+          return detail.label === "Performed by";
+        }).forEach(function (detail) {
+          appendRecordDetail(dateCell, detail.label, detail.value);
+        });
         row.appendChild(vaccineCell);
         row.appendChild(dateCell);
         list.appendChild(row);
@@ -402,8 +410,8 @@
       var performerNames = [];
       performers.forEach(function (performer) {
         var actor = performer && performer.actor ? performer.actor : {};
-        if (!actor.display && !actor.reference) { return; }
-        var name = actor.display || "Name not provided by the connected system";
+        if (!actor.display) { return; }
+        var name = actor.display;
         var functionConcept = performer.function || {};
         var role = functionConcept.text;
         if (!role && Array.isArray(functionConcept.coding)) {
