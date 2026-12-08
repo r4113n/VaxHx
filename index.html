@@ -106,7 +106,7 @@
       </header>
 
       <section class="panel" aria-labelledby="identity-heading">
-        <h2 id="identity-heading" class="eyebrow">Your Information</h2>
+        <h2 id="identity-heading" class="eyebrow">My Information</h2>
         <dl class="identity-grid">
           <dt>Name</dt><dd id="name"></dd>
           <dt>Gender</dt><dd id="gender"></dd>
@@ -123,15 +123,14 @@
       </section>
 
       <section class="panel" aria-labelledby="history-heading">
-        <p class="eyebrow">Your record</p>
-        <h2 id="history-heading" tabindex="-1">My Immunization History</h2>
+        <h2 id="history-heading" class="eyebrow" tabindex="-1">My Vaccine History</h2>
         <button id="back-to-groups" class="button" type="button" hidden>Back to vaccine types</button>
         <p id="vaccine-loading" role="status" aria-live="polite">Loading your immunization records…</p>
         <p id="empty-state" hidden>The connected system has no matching immunization records for you.</p>
         <div id="history-content" hidden>
           <div id="history-table" class="table-wrap">
             <table>
-              <caption id="history-caption" class="visually-hidden">Immunization records retrieved from your connected healthcare system</caption>
+              <caption id="history-caption" class="summary-note">Immunization records retrieved from your connected healthcare system</caption>
               <thead><tr><th scope="col">Vaccine</th><th scope="col">Date administered</th></tr></thead>
               <tbody id="vaccine-list"></tbody>
             </table>
