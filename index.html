@@ -45,6 +45,9 @@
     th:last-child, td:last-child { padding-right: 0; text-align: right; }
     tbody tr:last-child td { border-bottom: 0; }
     .vaccine-name { color: #243d49; font-weight: 700; }
+    .vaccine-group-button { display: block; border: 0; padding: 0; color: inherit; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+    .vaccine-group-button:hover .vaccine-name { color: var(--slate); text-decoration: underline; }
+    .vaccine-group-button:focus-visible { outline: 3px solid #1d4558; outline-offset: 3px; border-radius: 0.2rem; }
     .record-status { display: block; color: var(--muted); font-size: 0.9rem; }
     .record-detail { display: block; margin-top: 0.2rem; color: #405661; font-size: 0.9rem; overflow-wrap: anywhere; }
     .record-detail strong { color: #263f4b; }
@@ -121,19 +124,20 @@
 
       <section class="panel" aria-labelledby="history-heading">
         <p class="eyebrow">Your record</p>
-        <h2 id="history-heading">My Immunization History</h2>
+        <h2 id="history-heading" tabindex="-1">My Immunization History</h2>
+        <button id="back-to-groups" class="button" type="button" hidden>Back to vaccine types</button>
         <p id="vaccine-loading" role="status" aria-live="polite">Loading your immunization records…</p>
         <p id="empty-state" hidden>The connected system has no matching immunization records for you.</p>
         <div id="history-content" hidden>
           <div id="history-table" class="table-wrap">
             <table>
-              <caption class="visually-hidden">Immunization records retrieved from your connected healthcare system</caption>
+              <caption id="history-caption" class="visually-hidden">Immunization records retrieved from your connected healthcare system</caption>
               <thead><tr><th scope="col">Vaccine</th><th scope="col">Date administered</th></tr></thead>
               <tbody id="vaccine-list"></tbody>
             </table>
           </div>
           <div class="actions">
-            <button id="view-all" class="button" type="button" hidden aria-expanded="false">View All Immunizations</button>
+            <button id="view-all" class="button" type="button" hidden aria-expanded="false">View All Vaccine Types</button>
             <button id="share-record" class="button button-primary" type="button">Share My Immunization Record</button>
           </div>
         </div>
@@ -167,7 +171,9 @@
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
     var sessionStarted = false;
     var immunizationEntries = [];
-    var showAllImmunizations = false;
+    var vaccineGroups = [];
+    var selectedVaccineGroupKey = "";
+    var showAllVaccineGroups = false;
 
     // Restores the authorized SMART session and requests Patient.read first;
     // its id scopes the Immunization search, while errors appear as readable text.
@@ -195,8 +201,11 @@
     });
 
     document.getElementById("view-all").addEventListener("click", function () {
-      showAllImmunizations = !showAllImmunizations;
+      showAllVaccineGroups = !showAllVaccineGroups;
       renderImmunizations();
+    });
+    document.getElementById("back-to-groups").addEventListener("click", function () {
+      returnToVaccineGroups();
     });
 
     document.getElementById("share-record").addEventListener("click", function () {
@@ -256,6 +265,7 @@
         });
 
         document.getElementById("vaccine-loading").hidden = true;
+        vaccineGroups = groupImmunizations(immunizationEntries);
         document.getElementById("summary-count").textContent = String(immunizationEntries.length);
         document.getElementById("history-content").hidden = false;
         if (!immunizationEntries.length) {
@@ -264,7 +274,7 @@
           document.getElementById("view-all").hidden = true;
           return;
         }
-        document.getElementById("view-all").hidden = immunizationEntries.length <= 5;
+        document.getElementById("view-all").hidden = vaccineGroups.length <= 5;
         renderImmunizations();
       }).catch(function () {
         document.getElementById("vaccine-loading").hidden = true;
@@ -320,22 +330,138 @@
 
     // Reads vaccineCode.display/text/code and occurrenceDateTime, then draws five
     // records or all records according to View All Immunizations.
+    // Groups retrieved records by the exact vaccineCode system and code,
+    // then orders groups by their newest vaccination for the overview.
+    function groupImmunizations(entries) {
+      var groupsByCode = Object.create(null);
+      entries.forEach(function (entry) {
+        var key = entry.coding.system + "|" + entry.coding.code;
+        if (!groupsByCode[key]) {
+          var concept = entry.resource.vaccineCode || {};
+          groupsByCode[key] = {
+            key: key,
+            label: entry.coding.display || concept.text || entry.coding.code || "Vaccine",
+            entries: []
+          };
+        }
+        groupsByCode[key].entries.push(entry);
+      });
+      return Object.keys(groupsByCode).map(function (key) {
+        var group = groupsByCode[key];
+        group.entries.sort(function (a, b) {
+          return timestamp(b.resource) - timestamp(a.resource);
+        });
+        return group;
+      }).sort(function (a, b) {
+        return timestamp(b.entries[0].resource) - timestamp(a.entries[0].resource);
+      });
+    }
+
+    // Shows the vaccine-category overview or the selected category's full history
+    // using the Immunization resources already retrieved for this signed-in patient.
     function renderImmunizations() {
+      if (selectedVaccineGroupKey) {
+        renderSelectedVaccineGroup();
+      } else {
+        renderVaccineGroups();
+      }
+    }
+
+    // Displays the five vaccine categories with the newest latest-record dates,
+    // or every category when the patient chooses View All Vaccine Types.
+    function renderVaccineGroups() {
       var list = document.getElementById("vaccine-list");
       list.textContent = "";
-      var visibleEntries = showAllImmunizations ? immunizationEntries : immunizationEntries.slice(0, 5);
-      visibleEntries.forEach(function (entry) {
-        var resource = entry.resource;
-        var concept = resource.vaccineCode || {};
-        var label = entry.coding.display || concept.text || entry.coding.code || "Vaccine";
-        var row = document.createElement("tr");
-        var vaccineCell = document.createElement("td");
+      document.getElementById("history-heading").textContent = "My Immunization History";
+      document.getElementById("history-caption").textContent = "Vaccine categories ordered by their most recent record";
+      document.getElementById("back-to-groups").hidden = true;
+      var visibleGroups = showAllVaccineGroups ? vaccineGroups : vaccineGroups.slice(0, 5);
+      visibleGroups.forEach(function (group) {
+        list.appendChild(createImmunizationRow(group.entries[0], group));
+      });
+
+      var viewButton = document.getElementById("view-all");
+      viewButton.hidden = vaccineGroups.length <= 5;
+      viewButton.setAttribute("aria-expanded", String(showAllVaccineGroups));
+      viewButton.textContent = showAllVaccineGroups ? "Show Fewer Vaccine Types" : "View All Vaccine Types";
+    }
+
+    // Displays every retrieved record for the chosen vaccine code, newest first,
+    // including dose, series, date, and performer details when available.
+    function renderSelectedVaccineGroup() {
+      var group = vaccineGroups.filter(function (item) {
+        return item.key === selectedVaccineGroupKey;
+      })[0];
+      if (!group) {
+        selectedVaccineGroupKey = "";
+        renderVaccineGroups();
+        return;
+      }
+      var list = document.getElementById("vaccine-list");
+      list.textContent = "";
+      document.getElementById("history-heading").textContent = group.label + " vaccines";
+      document.getElementById("history-caption").textContent = "All recorded " + group.label + " immunizations, newest first";
+      document.getElementById("back-to-groups").hidden = false;
+      document.getElementById("view-all").hidden = true;
+      group.entries.forEach(function (entry) {
+        list.appendChild(createImmunizationRow(entry, null));
+      });
+    }
+
+    // Opens the category's detail view using its already-loaded Immunization records.
+    function openVaccineGroup(key) {
+      selectedVaccineGroupKey = key;
+      renderImmunizations();
+      document.getElementById("history-heading").focus();
+    }
+
+    // Returns to the vaccine-category overview without making another FHIR request.
+    function returnToVaccineGroups() {
+      selectedVaccineGroupKey = "";
+      renderImmunizations();
+      document.getElementById("history-heading").focus();
+    }
+
+    // Builds one table row from a FHIR Immunization; overview rows open the group,
+    // while detail rows show each record's dose/series and any named performer.
+    function createImmunizationRow(entry, group) {
+      var resource = entry.resource;
+      var concept = resource.vaccineCode || {};
+      var label = entry.coding.display || concept.text || entry.coding.code || "Vaccine";
+      var row = document.createElement("tr");
+      var vaccineCell = document.createElement("td");
+      var recordDetails = getImmunizationDetails(resource);
+
+      if (group) {
+        var openButton = document.createElement("button");
+        openButton.type = "button";
+        openButton.className = "vaccine-group-button";
+        openButton.setAttribute("aria-label", "Show all " + group.label + " immunization records");
+        openButton.addEventListener("click", function () { openVaccineGroup(group.key); });
+        var buttonName = document.createElement("span");
+        buttonName.className = "vaccine-name";
+        buttonName.textContent = group.label;
+        openButton.appendChild(buttonName);
+        var groupHint = document.createElement("span");
+        groupHint.className = "record-status";
+        groupHint.textContent = group.entries.length + (group.entries.length === 1 ? " record · view history" : " records · view history");
+        openButton.appendChild(groupHint);
+        vaccineCell.appendChild(openButton);
+        recordDetails.filter(function (detail) {
+          return detail.label === "Dose" || detail.label === "Series";
+        }).forEach(function (detail) {
+          appendRecordDetail(vaccineCell, detail.label, detail.value);
+        });
+        var latestStatus = document.createElement("span");
+        latestStatus.className = "record-status";
+        latestStatus.textContent = "Most recent record";
+        vaccineCell.appendChild(latestStatus);
+      } else {
         var vaccineName = document.createElement("span");
         vaccineName.className = "vaccine-name";
         vaccineName.textContent = label;
         vaccineCell.appendChild(vaccineName);
         vaccineCell.appendChild(document.createElement("br"));
-        var recordDetails = getImmunizationDetails(resource);
         recordDetails.filter(function (detail) {
           return detail.label === "Dose" || detail.label === "Series";
         }).forEach(function (detail) {
@@ -345,31 +471,26 @@
         status.className = "record-status";
         status.textContent = "Recorded";
         vaccineCell.appendChild(status);
+      }
 
-        var dateCell = document.createElement("td");
-        var date = resource.occurrenceDateTime || resource.effectiveDateTime || resource.issued || resource.recorded || "";
-        if (date) {
-          var time = document.createElement("time");
-          time.dateTime = date;
-          time.textContent = formatDate(date);
-          dateCell.appendChild(time);
-        } else {
-          dateCell.textContent = "Date not recorded";
-        }
-        recordDetails.filter(function (detail) {
-          return detail.label === "Performed by";
-        }).forEach(function (detail) {
-          appendRecordDetail(dateCell, detail.label, detail.value);
-        });
-        row.appendChild(vaccineCell);
-        row.appendChild(dateCell);
-        list.appendChild(row);
+      var dateCell = document.createElement("td");
+      var date = resource.occurrenceDateTime || resource.effectiveDateTime || resource.issued || resource.recorded || "";
+      if (date) {
+        var time = document.createElement("time");
+        time.dateTime = date;
+        time.textContent = formatDate(date);
+        dateCell.appendChild(time);
+      } else {
+        dateCell.textContent = "Date not recorded";
+      }
+      recordDetails.filter(function (detail) {
+        return detail.label === "Performed by";
+      }).forEach(function (detail) {
+        appendRecordDetail(dateCell, detail.label, detail.value);
       });
-
-      var viewButton = document.getElementById("view-all");
-      viewButton.hidden = immunizationEntries.length <= 5;
-      viewButton.setAttribute("aria-expanded", String(showAllImmunizations));
-      viewButton.textContent = showAllImmunizations ? "Show Fewer Immunizations" : "View All Immunizations";
+      row.appendChild(vaccineCell);
+      row.appendChild(dateCell);
+      return row;
     }
 
     // Reads doseQuantity.value/unit, protocolApplied series and dose numbers,
