@@ -46,6 +46,8 @@
     tbody tr:last-child td { border-bottom: 0; }
     .vaccine-name { color: #243d49; font-weight: 700; }
     .record-status { display: block; color: var(--muted); font-size: 0.9rem; }
+    .record-detail { display: block; margin-top: 0.2rem; color: #405661; font-size: 0.9rem; overflow-wrap: anywhere; }
+    .record-detail strong { color: #263f4b; }
     .actions { display: grid; gap: 0.65rem; margin-top: 1rem; }
     .button { min-height: 2.9rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border: 1px solid var(--slate); border-radius: 0.75rem; padding: 0.65rem 1rem; color: var(--slate); background: #fff; font-weight: 700; text-align: center; cursor: pointer; text-decoration: none; }
     .button:hover { background: #f0f5f5; }
@@ -337,6 +339,9 @@
         status.className = "record-status";
         status.textContent = "Recorded";
         vaccineCell.appendChild(status);
+        getImmunizationDetails(resource).forEach(function (detail) {
+          appendRecordDetail(vaccineCell, detail.label, detail.value);
+        });
 
         var dateCell = document.createElement("td");
         var date = resource.occurrenceDateTime || resource.effectiveDateTime || resource.issued || resource.recorded || "";
@@ -357,6 +362,73 @@
       viewButton.hidden = immunizationEntries.length <= 5;
       viewButton.setAttribute("aria-expanded", String(showAllImmunizations));
       viewButton.textContent = showAllImmunizations ? "Show Fewer Immunizations" : "View All Immunizations";
+    }
+
+    // Reads doseQuantity.value/unit, protocolApplied series and dose numbers,
+    // and performer actor/function fields; returns the details present for display.
+    function getImmunizationDetails(resource) {
+      var details = [];
+      var dose = resource.doseQuantity;
+      if (dose && dose.value !== undefined && dose.value !== null) {
+        var unit = dose.unit || dose.code || "";
+        details.push({
+          label: "Dose",
+          value: String(dose.value) + (unit ? " " + unit : "")
+        });
+      }
+
+      var protocols = Array.isArray(resource.protocolApplied) ? resource.protocolApplied : [];
+      var seenSeries = {};
+      protocols.forEach(function (protocol) {
+        var series = protocol.series || "";
+        var number = protocol.doseNumberPositiveInt;
+        if (number === undefined || number === null) { number = protocol.doseNumberString; }
+        var total = protocol.seriesDosesPositiveInt;
+        if (total === undefined || total === null) { total = protocol.seriesDosesString; }
+        var position = "";
+        if (number !== undefined && number !== null && number !== "") {
+          position = "Dose " + number + (total !== undefined && total !== null && total !== "" ? " of " + total : "");
+        } else if (total !== undefined && total !== null && total !== "") {
+          position = "Total doses: " + total;
+        }
+        var value = series && position ? series + " — " + position : series || position;
+        if (value && !seenSeries[value]) {
+          details.push({ label: "Series", value: value });
+          seenSeries[value] = true;
+        }
+      });
+
+      var performers = Array.isArray(resource.performer) ? resource.performer : [];
+      var performerNames = [];
+      performers.forEach(function (performer) {
+        var actor = performer && performer.actor ? performer.actor : {};
+        if (!actor.display && !actor.reference) { return; }
+        var name = actor.display || "Name not provided by the connected system";
+        var functionConcept = performer.function || {};
+        var role = functionConcept.text;
+        if (!role && Array.isArray(functionConcept.coding)) {
+          var roleCoding = functionConcept.coding.filter(function (coding) { return coding.display || coding.code; })[0];
+          role = roleCoding ? (roleCoding.display || roleCoding.code) : "";
+        }
+        var value = name + (role ? " (" + role + ")" : "");
+        if (performerNames.indexOf(value) === -1) { performerNames.push(value); }
+      });
+      if (performerNames.length) {
+        details.push({ label: "Performed by", value: performerNames.join("; ") });
+      }
+      return details;
+    }
+
+    // Adds one labeled dose, series, or performer detail below the vaccine name
+    // so patients can see available information without widening the history table.
+    function appendRecordDetail(cell, label, value) {
+      var line = document.createElement("span");
+      line.className = "record-detail";
+      var strong = document.createElement("strong");
+      strong.textContent = label + ": ";
+      line.appendChild(strong);
+      line.appendChild(document.createTextNode(value));
+      cell.appendChild(line);
     }
 
     // Formats the Immunization occurrence date for the history table and share
@@ -388,6 +460,9 @@
         var date = entry.resource.occurrenceDateTime || entry.resource.effectiveDateTime
           || entry.resource.issued || entry.resource.recorded || "";
         lines.push("- " + label + (date ? " — " + formatDate(date) : " — Date not recorded"));
+        getImmunizationDetails(entry.resource).forEach(function (detail) {
+          lines.push("  " + detail.label + ": " + detail.value);
+        });
       });
       lines.push("", "Records available through connected healthcare systems may not represent a complete immunization history.");
       document.getElementById("share-preview").value = lines.filter(function (line, index) {
