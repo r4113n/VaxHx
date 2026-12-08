@@ -124,14 +124,13 @@
 
       <section class="panel" aria-labelledby="history-heading">
         <h2 id="history-heading" class="eyebrow" tabindex="-1">My Vaccine History</h2>
-        <p id="history-caption" class="summary-note">Immunization records retrieved from your connected healthcare system</p>
+        <p id="history-caption" class="summary-note">Vaccine categories ordered by their most recent record.</p>
         <button id="back-to-groups" class="button" type="button" hidden>Back to vaccine types</button>
         <p id="vaccine-loading" role="status" aria-live="polite">Loading your immunization records…</p>
         <p id="empty-state" hidden>The connected system has no matching immunization records for you.</p>
         <div id="history-content" hidden>
           <div id="history-table" class="table-wrap">
             <table>
-              <caption id="history-caption" class="summary-note">Immunization records retrieved from your connected healthcare system</caption>
               <thead><tr><th scope="col">Vaccine</th><th scope="col">Date administered</th></tr></thead>
               <tbody id="vaccine-list"></tbody>
             </table>
@@ -372,8 +371,8 @@
     function renderVaccineGroups() {
       var list = document.getElementById("vaccine-list");
       list.textContent = "";
-      document.getElementById("history-heading").textContent = "My Immunization History";
-      document.getElementById("history-caption").textContent = "Vaccine categories ordered by their most recent record";
+      document.getElementById("history-heading").textContent = "My Vaccine History";
+      document.getElementById("history-caption").textContent = "Vaccine categories ordered by their most recent record.";
       document.getElementById("back-to-groups").hidden = true;
       var visibleGroups = showAllVaccineGroups ? vaccineGroups : vaccineGroups.slice(0, 5);
       visibleGroups.forEach(function (group) {
