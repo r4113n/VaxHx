@@ -43,7 +43,6 @@
     .identity-grid dt:first-child { margin-top: 0; }
     .identity-grid dd { min-width: 0; margin: 0; color: #20343f; font-weight: 400; text-align: left; overflow-wrap: anywhere; }
     h2 { color: #263f4b; font-size: 1.3rem; line-height: 1.25; margin: 0 0 1rem; }
-    #history-table th { color: #263f4b; font-size: 1.2rem; font-weight: 700; line-height: 1.25; }
     .summary { background: var(--mint); border-color: #c4dbd5; }
     .summary-number { color: var(--slate); font-size: clamp(2.3rem, 8vw, 3.1rem); font-weight: 750; line-height: 1; margin: 0; font-variant-numeric: tabular-nums; }
     .summary-label { font-size: 1.05rem; font-weight: 700; margin: 0.5rem 0 0; }
@@ -150,8 +149,8 @@
 
       <section class="panel" aria-labelledby="history-heading">
         <h2 id="history-heading" class="eyebrow" tabindex="-1">My Vaccine History</h2>
-        <p id="history-caption" class="summary-note">Select a vaccine below to view its recorded doses, listed from most recent to oldest.</p>
-        <p id="history-caption" class="summary-note">Please note that your vaccine history may not be complete. The information displayed reflects vaccination records available through your connected healthcare providers.</p>
+        <p id="history-caption" class="summary-note">Select a vaccine below to view all recorded doses, listed from most recent to oldest.</p>
+        <p id="history-caption" class="summary-note">Please note that this may not be your complete vaccine history. The information displayed reflects vaccination records available through your connected healthcare providers.</p>
         <button id="back-to-groups" class="button" type="button" hidden>Back to vaccine types</button>
         <p id="vaccine-loading" role="status" aria-live="polite">Loading your immunization records…</p>
         <p id="empty-state" hidden>The connected system has no matching immunization records for you.</p>
@@ -424,7 +423,7 @@
       var list = document.getElementById("vaccine-list");
       list.textContent = "";
       document.getElementById("history-heading").textContent = "My Vaccine History";
-      document.getElementById("history-caption").textContent = "Select a vaccine below to view its recorded doses, listed from most recent to oldest.";
+      document.getElementById("history-caption").textContent = "Select a vaccine below to view all recorded doses, listed from most recent to oldest.";
       document.getElementById("back-to-groups").hidden = true;
       var visibleGroups = showAllVaccineGroups ? vaccineGroups : vaccineGroups.slice(0, 5);
       visibleGroups.forEach(function (group) {
