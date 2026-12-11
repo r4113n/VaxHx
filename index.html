@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#315f78">
   <title>VaxHx | My Record of Vaccines</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       color-scheme: light;
@@ -79,6 +80,13 @@
     dialog textarea { width: 100%; min-height: 13rem; resize: vertical; border: 1px solid #9fb3ba; border-radius: 0.55rem; padding: 0.75rem; color: #20343f; background: #fff; }
     .dialog-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1rem; }
     .dialog-message { min-height: 1.5rem; color: #254c50; }
+    .share-options { border: 1px solid var(--line); border-radius: 0.65rem; padding: 0.75rem 1rem; margin: 1rem 0; }
+    .share-options legend { padding: 0 0.35rem; color: #263f4b; font-weight: 700; }
+    .share-choice { display: flex; align-items: flex-start; gap: 0.55rem; margin: 0.45rem 0; font-weight: 500; }
+    .share-choice input { margin-top: 0.3rem; }
+    .share-disclosure { border-left: 0.25rem solid var(--sage); padding-left: 0.75rem; }
+    .qr-code { width: fit-content; max-width: 100%; margin: 1rem auto; padding: 0.75rem; border: 1px solid var(--line); border-radius: 0.65rem; background: #fff; }
+    .qr-code img, .qr-code canvas { max-width: 100%; height: auto; }
     @media (max-width: 42rem) {
       .record-overview { grid-template-columns: 1fr; }
     }
@@ -166,15 +174,27 @@
 
     <dialog id="share-dialog" aria-labelledby="share-heading" aria-describedby="share-description">
       <h2 id="share-heading">Review your immunization record</h2>
-      <p id="share-description">Review the information below. Choose Share to open your device’s sharing options, or Copy to place this text on your clipboard.</p>
-      <label for="share-preview">Information to share</label>
+      <p id="share-description">Choose which records to include, then review the text before sharing or copying it.</p>
+      <fieldset class="share-options">
+        <legend>Records to share</legend>
+        <label class="share-choice"><input type="radio" name="share-scope" value="all" checked> All recorded immunizations</label>
+        <label class="share-choice"><input type="radio" name="share-scope" value="recent"> Most recent immunization in each vaccine category</label>
+      </fieldset>
+      <p id="share-selection-summary" class="muted" aria-live="polite"></p>
+      <label for="share-preview">Review the plain-text record</label>
       <textarea id="share-preview" readonly></textarea>
-      <p id="share-message" class="dialog-message" role="status" aria-live="polite"></p>
+      <p class="muted share-disclosure">Creating a SMART Health Link sends the selected immunization data, encrypted, to the public SHL demo service. Anyone with the resulting link or QR code may be able to access it until the demo link expires.</p>
       <div class="dialog-actions">
-        <button id="native-share" class="button button-primary" type="button">Share</button>
-        <button id="copy-share" class="button" type="button">Copy</button>
+        <button id="native-share" class="button button-primary" type="button">Share text</button>
+        <button id="copy-share" class="button" type="button">Copy text</button>
+        <button id="create-health-link" class="button" type="button">Create SMART Health Link QR</button>
         <button id="close-share" class="button" type="button">Close</button>
       </div>
+      <p id="share-message" class="dialog-message" role="status" aria-live="polite"></p>
+      <label for="share-link" id="share-link-label" hidden>SMART Health Link</label>
+      <textarea id="share-link" hidden readonly></textarea>
+      <div id="qr" class="qr-code" role="img" aria-label="QR code for the SMART Health Link" hidden></div>
+      <button id="copy-health-link" class="button" type="button" hidden>Copy SMART Health Link</button>
     </dialog>
   </main>
   <script>
@@ -230,6 +250,18 @@
     });
     document.getElementById("copy-share").addEventListener("click", function () {
       copyReviewedRecord();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="share-scope"]'), function (choice) {
+      choice.addEventListener("change", function () {
+        clearHealthLinkDisplay();
+        updateSharePreview();
+      });
+    });
+    document.getElementById("create-health-link").addEventListener("click", function () {
+      createHealthLink();
+    });
+    document.getElementById("copy-health-link").addEventListener("click", function () {
+      copyHealthLink();
     });
 
     // Reads Patient.name, gender, and birthDate, then displays identity before
@@ -587,17 +619,31 @@
       }).format(parsed);
     }
 
-    // Builds a visible preview from the loaded FHIR records; the patient reviews
-    // the names and dates before choosing a sharing or copy action.
-    function openSharePreview() {
+    // Reads the selected sharing option and uses the existing vaccine groups;
+    // the patient sees all retrieved records or only each category's newest record.
+    function getSelectedShareEntries() {
+      var selected = document.querySelector('input[name="share-scope"]:checked');
+      if (selected && selected.value === "recent") {
+        return vaccineGroups.map(function (group) { return group.entries[0]; }).filter(Boolean);
+      }
+      return immunizationEntries.slice();
+    }
+
+    // Reads the chosen Immunization vaccineCode, occurrence date, dose, series,
+    // and performer fields to create the plain-text review the patient sees.
+    function formatShareText(entries) {
       var name = document.getElementById("name").textContent;
+      var selected = document.querySelector('input[name="share-scope"]:checked');
+      var range = selected && selected.value === "recent"
+        ? "Most recent immunization in each vaccine category"
+        : "All retrieved immunizations";
       var lines = [
         "VaxHx — My Record of Vaccines",
         name ? "Patient: " + name : "",
-        "Recorded immunizations in connected healthcare system: " + immunizationEntries.length,
+        range + " (" + entries.length + "):",
         ""
       ];
-      immunizationEntries.forEach(function (entry) {
+      entries.forEach(function (entry) {
         var concept = entry.resource.vaccineCode || {};
         var label = entry.coding.display || concept.text || entry.coding.code || "Vaccine";
         var date = entry.resource.occurrenceDateTime || entry.resource.effectiveDateTime
@@ -608,10 +654,167 @@
         });
       });
       lines.push("", "Records available through connected healthcare systems may not represent a complete immunization history.");
-      document.getElementById("share-preview").value = lines.filter(function (line, index) {
+      return lines.filter(function (line, index) {
         return line !== "" || index === 3 || index === lines.length - 2;
       }).join("\n");
+    }
+
+    // Reads the current selection and displays its exact text before any share,
+    // copy, or encrypted upload action can happen.
+    function updateSharePreview() {
+      var entries = getSelectedShareEntries();
+      document.getElementById("share-preview").value = formatShareText(entries);
+      document.getElementById("share-selection-summary").textContent =
+        entries.length + (entries.length === 1 ? " immunization selected." : " immunizations selected.");
+    }
+
+    // Clears any previously created link when the patient changes which records
+    // are selected, so the displayed QR cannot be confused with the new preview.
+    function clearHealthLinkDisplay() {
+      document.getElementById("share-link").value = "";
+      document.getElementById("share-link").hidden = true;
+      document.getElementById("share-link-label").hidden = true;
+      document.getElementById("qr").textContent = "";
+      document.getElementById("qr").hidden = true;
+      document.getElementById("copy-health-link").hidden = true;
       document.getElementById("share-message").textContent = "";
+    }
+
+    // Builds an FHIR R4 collection Bundle from only the selected Immunization
+    // resources, so the SHL contains no IPS, Patient, or unrelated resources.
+    function createImmunizationBundle(entries) {
+      return {
+        resourceType: "Bundle",
+        type: "collection",
+        timestamp: new Date().toISOString(),
+        entry: entries.map(function (entry) {
+          return { resource: entry.resource };
+        })
+      };
+    }
+
+    // Encodes text or bytes as base64url for the key and SMART Health Link payload.
+    function base64url(value) {
+      var bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
+      var binary = "";
+      bytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
+      return btoa(binary).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+    }
+
+    // Creates a random-key encrypted FHIR Bundle, requests a new SHL from the
+    // demo API, uploads the JWE, and displays a SMART Health Link QR for the patient.
+    async function createHealthLink() {
+      var button = document.getElementById("create-health-link");
+      var status = document.getElementById("share-message");
+      var entries = getSelectedShareEntries();
+      if (!entries.length) {
+        status.textContent = "There are no immunization records available to put in a health link.";
+        return;
+      }
+      if (typeof QRCode === "undefined" || !window.crypto || !crypto.getRandomValues) {
+        status.textContent = "The QR or secure encryption feature is unavailable in this browser.";
+        return;
+      }
+
+      button.disabled = true;
+      clearHealthLinkDisplay();
+      status.textContent = "Encrypting the selected immunization records…";
+      try {
+        var jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
+        var bundle = createImmunizationBundle(entries);
+        var keyBytes = crypto.getRandomValues(new Uint8Array(32));
+        var key = base64url(keyBytes);
+        var token = await new jose.CompactEncrypt(new TextEncoder().encode(JSON.stringify(bundle)))
+          .setProtectedHeader({ alg: "dir", enc: "A256GCM", cty: "application/fhir+json" })
+          .encrypt(keyBytes);
+
+        status.textContent = "Sending the encrypted file to the public SHL demo service…";
+        var created = await fetch("https://api.vaxx.link/api/shl", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: "{}"
+        });
+        if (!created.ok) {
+          throw new Error("The SHL service could not create a link (" + created.status + ").");
+        }
+        var shl = await created.json();
+        if (!shl || !shl.id || !shl.managementToken) {
+          throw new Error("The SHL service returned an incomplete response.");
+        }
+
+        var uploaded = await fetch("https://api.vaxx.link/api/shl/" + encodeURIComponent(shl.id) + "/file", {
+          method: "POST",
+          headers: {
+            "content-type": "application/fhir+json",
+            authorization: "Bearer " + shl.managementToken
+          },
+          body: token
+        });
+        if (!uploaded.ok) {
+          throw new Error("The SHL service could not host the encrypted file (" + uploaded.status + ").");
+        }
+
+        var payload = {
+          url: "https://api.vaxx.link/api/shl/" + shl.id,
+          key: key,
+          label: "VaxHx Immunization Records"
+        };
+        var shlink = "shlink:/" + base64url(JSON.stringify(payload));
+        var viewer = "https://viewer.tcpdev.org/shlink.html#" + shlink;
+        document.getElementById("share-link").value = viewer;
+        document.getElementById("share-link").hidden = false;
+        document.getElementById("share-link-label").hidden = false;
+        drawQr(viewer);
+        document.getElementById("copy-health-link").hidden = false;
+        status.textContent = "Your encrypted immunization link is ready. Scan the QR code or copy the link to share it.";
+      } catch (error) {
+        status.textContent = "Could not create the SMART Health Link. " +
+          (error && error.message ? error.message : "Check your connection and try again.");
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    // Draws the link as a QR code in this page so the patient can show it to a
+    // provider; error correction level M follows the SMART Health Link guidance.
+    function drawQr(text) {
+      var holder = document.getElementById("qr");
+      holder.textContent = "";
+      holder.hidden = false;
+      new QRCode(holder, {
+        text: text,
+        width: 240,
+        height: 240,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    // Copies the created SMART Health Link after the patient chooses Copy Link;
+    // a failure selects the visible link so the patient can copy it manually.
+    function copyHealthLink() {
+      var field = document.getElementById("share-link");
+      var status = document.getElementById("share-message");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(field.value).then(function () {
+          status.textContent = "SMART Health Link copied to the clipboard.";
+        }).catch(function () {
+          field.focus();
+          field.select();
+          status.textContent = "Clipboard access was unavailable. The link is selected; copy it manually.";
+        });
+        return;
+      }
+      field.focus();
+      field.select();
+      status.textContent = "The link is selected; copy it manually.";
+    }
+
+    // Opens the text and selection controls before any sharing occurs; the patient
+    // sees the records and must press a separate action to upload an encrypted link.
+    function openSharePreview() {
+      clearHealthLinkDisplay();
+      document.getElementById("share-message").textContent = "";
+      updateSharePreview();
       document.getElementById("share-dialog").showModal();
     }
 
