@@ -31,6 +31,9 @@
     .brand-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
     .brand-logo { display: block; width: min(100%, 19rem); height: auto; flex: 0 1 19rem; }
     .view-badge { align-self: flex-start; white-space: nowrap; border: 1px solid #b8d3cc; background: var(--mint); color: #254c50; border-radius: 999px; padding: 0.35rem 0.75rem; font-size: 0.875rem; font-weight: 700; }
+    .view-badge-link { display: inline-block; text-decoration: none; }
+    .view-badge-link:hover { background: #d0e5df; }
+    .signed-out a.view-badge-link { color: #254c50; font-weight: 700; }
     .eyebrow { margin: 0 0 0.8rem; color: var(--muted); font-size: 0.82rem; font-weight: 750; letter-spacing: 0.09em; text-transform: uppercase; }
     .panel { background: #fff; border: 1px solid var(--line); border-radius: 1rem; padding: clamp(1rem, 3vw, 1.5rem); margin: 0 0 1rem; }
     .record-overview { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1rem; align-items: stretch; }
@@ -72,7 +75,6 @@
     .error { color: #7d2525; background: #fff7f5; border-left: 0.3rem solid #9c3434; border-radius: 0.25rem; padding: 0.75rem 1rem; }
     .signed-out { padding: 1rem; }
     .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-    .signed-out-logo { margin-bottom: 1rem; }
     .signed-out a { color: var(--slate); font-weight: 650; }
     .sign-out { display: inline-block; margin: 0.35rem 0.1rem; color: var(--slate); font-weight: 650; }
     dialog { width: min(38rem, calc(100% - 2rem)); max-height: min(88vh, 48rem); overflow: auto; border: 1px solid #b8cbd0; border-radius: 1rem; padding: 1.25rem; color: #20343f; background: var(--warm); box-shadow: 0 1rem 3rem rgba(22, 45, 56, 0.25); }
@@ -107,11 +109,13 @@
 <body>
   <main>
     <section id="signed-out" class="app-shell signed-out" aria-labelledby="signed-out-heading">
+      <header class="brand-header">
+        <img class="brand-logo" src="./vaxhx-logo.svg" alt="">
+        <a class="view-badge view-badge-link" href="./launch.html">Sign in</a>
+      </header>
       <h1 id="signed-out-heading" class="visually-hidden">VaxHx — My Record of Vaccines</h1>
-      <img class="brand-logo signed-out-logo" src="./vaxhx-logo.svg" alt="">
       <p>Sign in as the patient to view immunization records from the connected healthcare system.</p>
       <ul>
-        <li><a href="./launch.html">Sign in</a></li>
         <li><a href="./health.html">Health check</a></li>
       </ul>
     </section>
@@ -121,7 +125,7 @@
     <div id="record" class="app-shell" hidden>
       <header class="brand-header">
         <img class="brand-logo" src="./vaxhx-logo.svg" alt="VaxHx — My Record of Vaccines">
-        <span class="view-badge">Patient View</span>
+        <a href="./" id="sign-out" class="view-badge view-badge-link">Sign out</a>
       </header>
 
       <div class="record-overview">
@@ -168,7 +172,6 @@
         <p class="muted">This information reflects records available through connected healthcare systems. It may not represent your complete immunization history.</p>
       </section>
 
-      <p><a href="./" id="sign-out" class="sign-out">Sign out</a></p>
     </div>
 
     <p id="error" class="error" role="alert" hidden></p>
