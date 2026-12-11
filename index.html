@@ -171,7 +171,7 @@
 
       <section class="panel info-panel" aria-labelledby="record-info-heading">
         <div class="info-heading"><span class="info-icon" aria-hidden="true">i</span><h2 id="record-info-heading">Record Information</h2></div>
-        <p class="muted">This information reflects records available through connected healthcare systems. It may not represent your complete immunization history.</p>
+        <p class="muted">This information reflects records available through connected healthcare providers. It may not represent your complete immunization history.</p>
       </section>
 
     </div>
@@ -424,7 +424,7 @@
       var list = document.getElementById("vaccine-list");
       list.textContent = "";
       document.getElementById("history-heading").textContent = "My Vaccine History";
-      document.getElementById("history-caption").textContent = "Vaccine categories ordered by their most recent record.";
+      document.getElementById("history-caption").textContent = "Select a vaccine below to view its recorded doses, listed from most recent to oldest.";
       document.getElementById("back-to-groups").hidden = true;
       var visibleGroups = showAllVaccineGroups ? vaccineGroups : vaccineGroups.slice(0, 5);
       visibleGroups.forEach(function (group) {
@@ -658,7 +658,7 @@
           lines.push("  " + detail.label + ": " + detail.value);
         });
       });
-      lines.push("", "Records available through connected healthcare systems may not represent a complete immunization history.");
+      lines.push("", "Records available through connected healthcare providers may not represent a complete immunization history.");
       return lines.filter(function (line, index) {
         return line !== "" || index === 3 || index === lines.length - 2;
       }).join("\n");
