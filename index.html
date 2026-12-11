@@ -131,7 +131,6 @@
             <dt>Name</dt><dd id="name"></dd>
             <dt>Gender</dt><dd id="gender"></dd>
             <dt>Date of Birth</dt><dd id="birth-date"></dd>
-            <dt>Age</dt><dd id="age"></dd>
           </dl>
         </section>
 
@@ -277,7 +276,6 @@
         ? gender.charAt(0).toUpperCase() + gender.slice(1)
         : "Not recorded";
       document.getElementById("birth-date").textContent = formatBirthDate(patient.birthDate);
-      document.getElementById("age").textContent = formatAge(patient.birthDate);
     }
 
     // Requests completed Immunization resources for client.patient.id and either
@@ -916,22 +914,6 @@
       }).format(date);
     }
 
-    // Reads Patient.birthDate and today's date to display the patient's age in years.
-    function formatAge(birthDate) {
-      if (!birthDate) {
-        return "Not recorded";
-      }
-      var parts = birthDate.split("-");
-      var year = Number(parts[0]);
-      var month = Number(parts[1] || 1) - 1;
-      var day = Number(parts[2] || 1);
-      var today = new Date();
-      var age = today.getFullYear() - year;
-      if (today.getMonth() < month || (today.getMonth() === month && today.getDate() < day)) {
-        age -= 1;
-      }
-      return age + " years";
-    }
   </script>
 </body>
 </html>
