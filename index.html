@@ -83,12 +83,17 @@
     .signed-out .sign-in-text { color: var(--slate); font-weight: 700; text-decoration: underline; }
     .sign-out { display: inline-block; margin: 0.35rem 0.1rem; color: var(--slate); font-weight: 650; }
     .demo-footer { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1.25rem; color: var(--muted); font-size: 0.9rem; }
-    .demo-footer h2 { color: #86afa6; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; margin: 0 0 0.4rem; }
+    .footer-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line); gap: 0.5rem; }
+    .footer-tab { background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 0.65rem 0.25rem; color: var(--slate); font: inherit; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; cursor: pointer; }
+    .footer-tab[aria-selected="true"] { border-bottom-color: var(--slate); color: var(--slate); }
+    .footer-tab:focus-visible { outline: 2px solid var(--slate); outline-offset: 2px; }
+    .footer-panel { border-left: 2px solid var(--line); padding: 0.6rem 0 0.6rem 1rem; margin-top: 0.75rem; font-style: italic; }
     .demo-footer p { margin: 0; }
-    .demo-footer section p { font-style: italic; }
-    .footer-status { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-block: 1px solid var(--line); margin: 1.5rem 0; padding: 1rem 0; }
-    .footer-status a { color: #86AFA6; font-weight: 700; }
     .demo-footer .footer-credit { text-align: center; font-size: 0.8rem; margin-top: 1.25rem; }
+    @media (max-width: 34rem) {
+      .footer-tabs { gap: 0.2rem; }
+      .footer-tab { font-size: 0.7rem; overflow-wrap: anywhere; }
+    }
     dialog { width: min(38rem, calc(100% - 2rem)); max-height: min(88vh, 48rem); overflow: auto; border: 1px solid #b8cbd0; border-radius: 1rem; padding: 1.25rem; color: #20343f; background: var(--warm); box-shadow: 0 1rem 3rem rgba(22, 45, 56, 0.25); }
     dialog::backdrop { background: rgba(20, 39, 49, 0.58); }
     dialog h2 { margin-bottom: 0.4rem; }
@@ -132,18 +137,20 @@
       </div>
       <p><a class="sign-in-text" href="./launch.html">Sign in</a> to connect to your healthcare provider and view your vaccination records.</p>
       <footer class="demo-footer">
-        <section aria-label="About this demo">
-          <h2>About this demo</h2>
-          <p>VaxHx is an educational demonstration project exploring patient-facing health information technology and interoperability. It is not intended for clinical use and does not replace official immunization records.</p>
-        </section>
-        <div class="footer-status">
-          <span>Application Status</span>
-          <a href="./health.html">View Status</a>
+        <div class="footer-tabs" role="tablist" aria-label="Demo information">
+          <button type="button" class="footer-tab" role="tab" id="demo-footer-1-about-tab" aria-controls="demo-footer-1-about" aria-selected="true">About VaxHx</button>
+          <button type="button" class="footer-tab" role="tab" id="demo-footer-1-status-tab" aria-controls="demo-footer-1-status" aria-selected="false" tabindex="-1">Application Status</button>
+          <button type="button" class="footer-tab" role="tab" id="demo-footer-1-tech-tab" aria-controls="demo-footer-1-tech" aria-selected="false" tabindex="-1">Technology &amp; Standards</button>
         </div>
-        <section aria-label="Built with">
-          <h2>Built with</h2>
+        <div class="footer-panel" role="tabpanel" id="demo-footer-1-about" aria-labelledby="demo-footer-1-about-tab">
+          <p>VaxHx is an educational demonstration project exploring patient-facing health information technology and interoperability. It is not intended for clinical use and does not replace official immunization records.</p>
+        </div>
+        <div class="footer-panel" role="tabpanel" id="demo-footer-1-status" aria-labelledby="demo-footer-1-status-tab" hidden>
+          <p class="footer-status-message" role="status">Select Application Status to check the hosting page.</p>
+        </div>
+        <div class="footer-panel" role="tabpanel" id="demo-footer-1-tech" aria-labelledby="demo-footer-1-tech-tab" hidden>
           <p>HL7 FHIR · SMART on FHIR · GitHub Pages</p>
-        </section>
+        </div>
         <p class="footer-credit">VaxHx | Educational Project</p>
       </footer>
     </section>
@@ -202,18 +209,20 @@
       </section>
 
       <footer class="demo-footer">
-        <section aria-label="About this demo">
-          <h2>About this demo</h2>
-          <p>VaxHx is an educational demonstration project exploring patient-facing health information technology and interoperability. It is not intended for clinical use and does not replace official immunization records.</p>
-        </section>
-        <div class="footer-status">
-          <span>Application Status</span>
-          <a href="./health.html">View Status</a>
+        <div class="footer-tabs" role="tablist" aria-label="Demo information">
+          <button type="button" class="footer-tab" role="tab" id="demo-footer-2-about-tab" aria-controls="demo-footer-2-about" aria-selected="true">About VaxHx</button>
+          <button type="button" class="footer-tab" role="tab" id="demo-footer-2-status-tab" aria-controls="demo-footer-2-status" aria-selected="false" tabindex="-1">Application Status</button>
+          <button type="button" class="footer-tab" role="tab" id="demo-footer-2-tech-tab" aria-controls="demo-footer-2-tech" aria-selected="false" tabindex="-1">Technology &amp; Standards</button>
         </div>
-        <section aria-label="Built with">
-          <h2>Built with</h2>
+        <div class="footer-panel" role="tabpanel" id="demo-footer-2-about" aria-labelledby="demo-footer-2-about-tab">
+          <p>VaxHx is an educational demonstration project exploring patient-facing health information technology and interoperability. It is not intended for clinical use and does not replace official immunization records.</p>
+        </div>
+        <div class="footer-panel" role="tabpanel" id="demo-footer-2-status" aria-labelledby="demo-footer-2-status-tab" hidden>
+          <p class="footer-status-message" role="status">Select Application Status to check the hosting page.</p>
+        </div>
+        <div class="footer-panel" role="tabpanel" id="demo-footer-2-tech" aria-labelledby="demo-footer-2-tech-tab" hidden>
           <p>HL7 FHIR · SMART on FHIR · GitHub Pages</p>
-        </section>
+        </div>
         <p class="footer-credit">VaxHx | Educational Project</p>
       </footer>
     </div>
@@ -246,6 +255,47 @@
     </dialog>
   </main>
   <script>
+    document.querySelectorAll(".demo-footer").forEach(function (footer) {
+      var tabs = Array.from(footer.querySelectorAll('[role="tab"]'));
+      function selectTab(tab) {
+        tabs.forEach(function (item) {
+          var selected = item === tab;
+          item.setAttribute("aria-selected", String(selected));
+          item.tabIndex = selected ? 0 : -1;
+          document.getElementById(item.getAttribute("aria-controls")).hidden = !selected;
+        });
+        var panel = document.getElementById(tab.getAttribute("aria-controls"));
+        var status = panel.querySelector(".footer-status-message");
+        if (status) {
+          status.textContent = "Checking the hosting page…";
+          fetch("./health.html", { cache: "no-store" }).then(function (response) {
+            if (!response.ok) { throw new Error("Hosting check failed"); }
+            return response.text();
+          }).then(function (html) {
+            var page = new DOMParser().parseFromString(html, "text/html");
+            var message = page.querySelector("main p");
+            status.textContent = message ? message.textContent.trim() + " This check does not verify SMART sign-in or FHIR connections." : "The hosting page loaded successfully.";
+          }).catch(function () {
+            status.textContent = "Could not load the hosting check. Please try again.";
+          });
+        }
+      }
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener("click", function () { selectTab(tab); });
+        tab.addEventListener("keydown", function (event) {
+          var next;
+          if (event.key === "ArrowRight") { next = (index + 1) % tabs.length; }
+          else if (event.key === "ArrowLeft") { next = (index + tabs.length - 1) % tabs.length; }
+          else if (event.key === "Home") { next = 0; }
+          else if (event.key === "End") { next = tabs.length - 1; }
+          else { return; }
+          event.preventDefault();
+          selectTab(tabs[next]);
+          tabs[next].focus();
+        });
+      });
+    });
+
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
     var sessionStarted = false;
