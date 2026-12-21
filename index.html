@@ -749,6 +749,8 @@
       var lines = [
         "VaxHx — My Record of Vaccines",
         name ? "Patient: " + name : "",
+        signedInPatient && signedInPatient.birthDate ? "Date of birth: " + formatBirthDate(signedInPatient.birthDate) : "",
+        signedInPatient && signedInPatient.gender ? "Gender: " + signedInPatient.gender : "",
         range + " (" + entries.length + "):",
         ""
       ];
