@@ -105,7 +105,10 @@
     .share-options legend { padding: 0 0.35rem; color: #263f4b; font-weight: 700; }
     .share-choice { display: flex; align-items: flex-start; gap: 0.55rem; margin: 0.45rem 0; font-weight: 500; }
     .share-choice input { margin-top: 0.3rem; }
-    .share-disclosure { border-left: 0.25rem solid var(--sage); padding-left: 0.75rem; }
+    .share-disclosure { border-left: 0.25rem solid var(--sage); padding-left: 0.75rem; margin-top: 1rem; }
+    .share-panel { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 0.75rem; }
+    dialog [hidden] { display: none; }
+    #share-link { min-height: 4rem; overflow-wrap: anywhere; }
     .qr-code { width: fit-content; max-width: 100%; margin: 1rem auto; padding: 0.75rem; border: 1px solid var(--line); border-radius: 0.65rem; background: #fff; }
     .qr-code img, .qr-code canvas { max-width: 100%; height: auto; }
     @media (max-width: 42rem) {
@@ -236,20 +239,28 @@
         <label class="share-choice"><input type="radio" name="share-scope" value="recent"> Only the most recent of each vaccine</label>
       </fieldset>
       <p id="share-selection-summary" class="muted" aria-live="polite"></p>
-      <label for="share-preview">Review the plain-text record</label>
-      <textarea id="share-preview" readonly></textarea>
-      <p class="muted share-disclosure">Creating a SMART Health Link sends the selected immunizations and available patient name, gender and birth date, encrypted, to the public SHL demo service. Anyone with the resulting link or QR code may be able to access it until the demo link expires.</p>
-      <div class="dialog-actions">
-        <button id="native-share" class="button button-primary" type="button">Share text</button>
-        <button id="copy-share" class="button" type="button">Copy text</button>
-        <button id="create-health-link" class="button" type="button">Create SMART Health Link</button>
+      <div class="dialog-actions" aria-label="Sharing options">
+        <button id="show-plain-text" class="button" type="button" aria-expanded="false" aria-controls="plain-text-panel">Plain-Text</button>
+        <button id="create-health-link" class="button" type="button" aria-expanded="false" aria-controls="health-link-panel">SMART Health Link</button>
         <button id="close-share" class="button" type="button">Close</button>
       </div>
-      <p id="share-message" class="dialog-message" role="status" aria-live="polite"></p>
-      <label for="share-link" id="share-link-label" hidden>SMART Health Link</label>
-      <textarea id="share-link" hidden readonly></textarea>
-      <div id="qr" class="qr-code" role="img" aria-label="QR code for the SMART Health Link" hidden></div>
-      <button id="copy-health-link" class="button" type="button" hidden>Copy SMART Health Link</button>
+      <p class="muted share-disclosure">Creating a SMART Health Link sends the selected immunizations and available patient information, encrypted, to the public SHL demo service. Anyone with the resulting link or QR code may be able to access it until the demo link expires.</p>
+      <section id="plain-text-panel" class="share-panel" aria-label="Plain-text record" hidden>
+        <label for="share-preview">Review the plain-text record</label>
+        <textarea id="share-preview" readonly></textarea>
+        <div class="dialog-actions">
+          <button id="native-share" class="button button-primary" type="button">Share Text</button>
+          <button id="copy-share" class="button" type="button">Copy Text</button>
+          <button class="button close-share-panel" type="button">Close</button>
+        </div>
+      </section>
+      <section id="health-link-panel" class="share-panel" aria-label="SMART Health Link" hidden>
+        <div id="qr" class="qr-code" role="img" aria-label="QR code for the SMART Health Link" hidden></div>
+        <p id="share-message" class="dialog-message" role="status" aria-live="polite"></p>
+        <button id="copy-health-link" class="button" type="button" hidden>Copy SMART Health Link</button>
+        <label for="share-link" id="share-link-label" hidden>SMART Health Link URL</label>
+        <textarea id="share-link" hidden readonly></textarea>
+      </section>
     </dialog>
   </main>
   <script>
@@ -355,6 +366,9 @@
     document.getElementById("share-record").addEventListener("click", function () {
       openSharePreview();
     });
+    document.getElementById("share-dialog").addEventListener("cancel", function (event) {
+      if (document.getElementById("create-health-link").disabled) { event.preventDefault(); }
+    });
     document.getElementById("close-share").addEventListener("click", function () {
       document.getElementById("share-dialog").close();
     });
@@ -367,10 +381,18 @@
     Array.prototype.forEach.call(document.querySelectorAll('input[name="share-scope"]'), function (choice) {
       choice.addEventListener("change", function () {
         clearHealthLinkDisplay();
+        showSharePanel("");
         updateSharePreview();
       });
     });
+    document.getElementById("show-plain-text").addEventListener("click", function () {
+      showSharePanel("plain");
+    });
+    document.querySelector(".close-share-panel").addEventListener("click", function () {
+      document.getElementById("share-dialog").close();
+    });
     document.getElementById("create-health-link").addEventListener("click", function () {
+      showSharePanel("health");
       createHealthLink();
     });
     document.getElementById("copy-health-link").addEventListener("click", function () {
@@ -779,6 +801,14 @@
         entries.length + (entries.length === 1 ? " immunization selected." : " immunizations selected.");
     }
 
+    // Shows one sharing option at a time without sending data for plain-text review.
+    function showSharePanel(mode) {
+      document.getElementById("plain-text-panel").hidden = mode !== "plain";
+      document.getElementById("health-link-panel").hidden = mode !== "health";
+      document.getElementById("show-plain-text").setAttribute("aria-expanded", String(mode === "plain"));
+      document.getElementById("create-health-link").setAttribute("aria-expanded", String(mode === "health"));
+    }
+
     // Clears any previously created link when the patient changes which records
     // are selected, so the displayed QR cannot be confused with the new preview.
     function clearHealthLinkDisplay() {
@@ -838,6 +868,9 @@
       }
 
       button.disabled = true;
+      document.getElementById("show-plain-text").disabled = true;
+      document.getElementById("close-share").disabled = true;
+      document.querySelectorAll('input[name="share-scope"]').forEach(function (input) { input.disabled = true; });
       clearHealthLinkDisplay();
       status.textContent = "Encrypting the selected immunization records…";
       try {
@@ -893,6 +926,9 @@
           (error && error.message ? error.message : "Check your connection and try again.");
       } finally {
         button.disabled = false;
+        document.getElementById("show-plain-text").disabled = false;
+        document.getElementById("close-share").disabled = false;
+        document.querySelectorAll('input[name="share-scope"]').forEach(function (input) { input.disabled = false; });
       }
     }
 
@@ -934,7 +970,7 @@
     // sees the records and must press a separate action to upload an encrypted link.
     function openSharePreview() {
       clearHealthLinkDisplay();
-      document.getElementById("share-message").textContent = "";
+      showSharePanel("");
       updateSharePreview();
       document.getElementById("share-dialog").showModal();
     }
