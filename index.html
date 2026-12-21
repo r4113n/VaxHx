@@ -231,8 +231,9 @@
     <p id="error" class="error" role="alert" hidden></p>
 
     <dialog id="share-dialog" aria-labelledby="share-heading" aria-describedby="share-description">
-      <h2 id="share-heading">Review your immunization record</h2>
-      <p id="share-description">Choose which records to include, then review the text before sharing or copying it.</p>
+      <h2 id="share-heading">Share your immunization records</h2>
+      <p id="share-description">Choose which records to include.</p>
+      <p id="share-description">Share as plain-text or create a SMART Health Link QR code.</p>
       <fieldset class="share-options">
         <legend>Records to share</legend>
         <label class="share-choice"><input type="radio" name="share-scope" value="all" checked> All recorded vaccines</label>
@@ -244,7 +245,7 @@
         <button id="create-health-link" class="button" type="button" aria-expanded="false" aria-controls="health-link-panel">SMART Health Link</button>
         <button id="close-share" class="button" type="button">Close</button>
       </div>
-      <p class="muted share-disclosure">Creating a SMART Health Link sends the selected immunizations and available patient information, encrypted, to the public SHL demo service. Anyone with the resulting link or QR code may be able to access it until the demo link expires.</p>
+      <p class="muted share-disclosure">A SMART Health Link creates a secure, shareable QR code which allows another healthcare provider to access your vaccine history as selected in VaxHx. Creating this link encrypts and sends the immunization and patient information to a public SMART Health Link demonstration service. Anyone with access to the link or QR code may be able to view the information until the link expires.</p>
       <section id="plain-text-panel" class="share-panel" aria-label="Plain-text record" hidden>
         <label for="share-preview">Review the plain-text record</label>
         <textarea id="share-preview" readonly></textarea>
