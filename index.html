@@ -168,7 +168,6 @@
           <h2 id="identity-heading" class="eyebrow">My Information</h2>
           <dl class="identity-grid">
             <dt>Name</dt><dd id="name"></dd>
-            <dt>Gender</dt><dd id="gender"></dd>
             <dt>Date of Birth</dt><dd id="birth-date"></dd>
           </dl>
         </section>
@@ -239,7 +238,7 @@
       <p id="share-selection-summary" class="muted" aria-live="polite"></p>
       <label for="share-preview">Review the plain-text record</label>
       <textarea id="share-preview" readonly></textarea>
-      <p class="muted share-disclosure">Creating a SMART Health Link sends the selected immunization data, encrypted, to the public SHL demo service. Anyone with the resulting link or QR code may be able to access it until the demo link expires.</p>
+      <p class="muted share-disclosure">Creating a SMART Health Link sends the selected immunizations and available patient name, gender and birth date, encrypted, to the public SHL demo service. Anyone with the resulting link or QR code may be able to access it until the demo link expires.</p>
       <div class="dialog-actions">
         <button id="native-share" class="button button-primary" type="button">Share text</button>
         <button id="copy-share" class="button" type="button">Copy text</button>
@@ -298,6 +297,7 @@
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
     var sessionStarted = false;
+    var signedInPatient = null;
     var immunizationEntries = [];
     var vaccineGroups = [];
     var selectedVaccineGroupKey = "";
@@ -383,10 +383,7 @@
       document.getElementById("loading").hidden = true;
       document.getElementById("record").hidden = false;
       document.getElementById("name").textContent = formatName(patient);
-      var gender = patient.gender || "";
-      document.getElementById("gender").textContent = gender
-        ? gender.charAt(0).toUpperCase() + gender.slice(1)
-        : "Not recorded";
+      signedInPatient = patient;
       document.getElementById("birth-date").textContent = formatBirthDate(patient.birthDate);
     }
 
@@ -792,16 +789,26 @@
       document.getElementById("share-message").textContent = "";
     }
 
-    // Builds an FHIR R4 collection Bundle from only the selected Immunization
-    // resources, so the SHL contains no IPS, Patient, or unrelated resources.
+    // Builds an R4 collection with the patient's available demographics and
+    // selected Immunization resources. Age can be derived from birthDate.
     function createImmunizationBundle(entries) {
+      var patient = {
+        resourceType: "Patient",
+        id: signedInPatient.id
+      };
+      ["name", "gender", "birthDate"].forEach(function (field) {
+        if (signedInPatient[field] !== undefined) {
+          patient[field] = signedInPatient[field];
+        }
+      });
+      var bundleEntries = [{ resource: patient }].concat(entries.map(function (entry) {
+        return { resource: entry.resource };
+      }));
       return {
         resourceType: "Bundle",
         type: "collection",
         timestamp: new Date().toISOString(),
-        entry: entries.map(function (entry) {
-          return { resource: entry.resource };
-        })
+        entry: bundleEntries
       };
     }
 
