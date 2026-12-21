@@ -81,6 +81,12 @@
     .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     .signed-out a { color: var(--slate); font-weight: 650; }
     .sign-out { display: inline-block; margin: 0.35rem 0.1rem; color: var(--slate); font-weight: 650; }
+    .demo-footer { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1.25rem; color: var(--muted); font-size: 0.9rem; }
+    .demo-footer h2 { color: #287d73; font-size: 0.9rem; font-weight: 700; text-transform: uppercase; margin: 0 0 0.4rem; }
+    .demo-footer p { margin: 0; }
+    .footer-status { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-block: 1px solid var(--line); margin: 1.5rem 0; padding: 1rem 0; }
+    .footer-status a { color: #287d73; font-weight: 700; }
+    .demo-footer .footer-credit { text-align: center; font-size: 0.8rem; margin-top: 1.25rem; }
     dialog { width: min(38rem, calc(100% - 2rem)); max-height: min(88vh, 48rem); overflow: auto; border: 1px solid #b8cbd0; border-radius: 1rem; padding: 1.25rem; color: #20343f; background: var(--warm); box-shadow: 0 1rem 3rem rgba(22, 45, 56, 0.25); }
     dialog::backdrop { background: rgba(20, 39, 49, 0.58); }
     dialog h2 { margin-bottom: 0.4rem; }
@@ -123,9 +129,21 @@
         <p>VaxHx makes it easier to retrieve and share your immunization history. Access records from connected healthcare providers and securely share your vaccination information when it's needed.</p>
       </div>
       <p>Sign in to connect to your healthcare provider and view your vaccination records.</p>
-      <ul>
-        <li><a href="./health.html">Health check</a></li>
-      </ul>
+      <footer class="demo-footer">
+        <section aria-label="About this demo">
+          <h2>About this demo</h2>
+          <p>VaxHx is an educational demonstration project exploring patient-facing health information technology and interoperability. It is not intended for clinical use and does not replace official immunization records.</p>
+        </section>
+        <div class="footer-status">
+          <span>Application Status</span>
+          <a href="./health.html">View Status</a>
+        </div>
+        <section aria-label="Built with">
+          <h2>Built with</h2>
+          <p>HL7 FHIR · SMART on FHIR · GitHub Pages</p>
+        </section>
+        <p class="footer-credit">VaxHx | Educational Project</p>
+      </footer>
     </section>
 
     <p id="loading" class="app-shell" role="status" aria-live="polite" hidden>Loading your patient record…</p>
@@ -181,6 +199,21 @@
         <p class="muted">This information reflects records available through connected healthcare providers. It may not represent your complete immunization history.</p>
       </section>
 
+      <footer class="demo-footer">
+        <section aria-label="About this demo">
+          <h2>About this demo</h2>
+          <p>VaxHx is an educational demonstration project exploring patient-facing health information technology and interoperability. It is not intended for clinical use and does not replace official immunization records.</p>
+        </section>
+        <div class="footer-status">
+          <span>Application Status</span>
+          <a href="./health.html">View Status</a>
+        </div>
+        <section aria-label="Built with">
+          <h2>Built with</h2>
+          <p>HL7 FHIR · SMART on FHIR · GitHub Pages</p>
+        </section>
+        <p class="footer-credit">VaxHx | Educational Project</p>
+      </footer>
     </div>
 
     <p id="error" class="error" role="alert" hidden></p>
