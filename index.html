@@ -218,6 +218,21 @@
     var selectedVaccineGroupKey = "";
     var showAllVaccineGroups = false;
 
+    var staleSignIn = false;
+    if (params.has("code")) {
+      try {
+        var stateKey = params.get("state") || JSON.parse(sessionStorage.getItem("SMART_KEY"));
+        var storedState = JSON.parse(sessionStorage.getItem(stateKey));
+        staleSignIn = !storedState || !!(storedState.tokenResponse && storedState.tokenResponse.access_token);
+      } catch (error) {
+        staleSignIn = true;
+      }
+    }
+
+    if (staleSignIn) {
+      sessionStorage.clear();
+      location.replace(new URL("launch.html", location.href).href);
+    } else {
     // Restores the authorized SMART session and requests Patient.read first;
     // its id scopes the Immunization search, while errors appear as readable text.
     FHIR.oauth2.ready()
@@ -236,6 +251,7 @@
           showError("Could not load your patient record. Please sign in again.");
         }
       });
+    }
 
     document.getElementById("sign-out").addEventListener("click", function (event) {
       event.preventDefault();
