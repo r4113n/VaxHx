@@ -260,6 +260,9 @@
         <button id="copy-health-link" class="button" type="button" hidden>Copy SMART Health Link</button>
         <label for="share-link" id="share-link-label" hidden>SMART Health Link URL</label>
         <textarea id="share-link" hidden readonly></textarea>
+        <div class="dialog-actions">
+          <button class="button close-health-panel" type="button">Close</button>
+        </div>
       </section>
     </dialog>
   </main>
@@ -388,8 +391,10 @@
     document.getElementById("show-plain-text").addEventListener("click", function () {
       showSharePanel("plain");
     });
-    document.querySelector(".close-share-panel").addEventListener("click", function () {
-      document.getElementById("share-dialog").close();
+    document.querySelectorAll(".close-share-panel, .close-health-panel").forEach(function (button) {
+      button.addEventListener("click", function () {
+        document.getElementById("share-dialog").close();
+      });
     });
     document.getElementById("create-health-link").addEventListener("click", function () {
       showSharePanel("health");
