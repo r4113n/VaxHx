@@ -1,6 +1,18 @@
-# SMART Patient App
+# VaxHx - My Record of Vaccines
 
-A patient-facing SMART on FHIR app for GitHub Pages. The patient opens the app, signs in against the SMART Health IT R4 sandbox, and the app reads their Patient resource.
+VaxHx is a standalone, patient-facing SMART on FHIR application that allows patients to retrieve, review, and share their immunization history from a connected healthcare provider. The application uses predefined configuration settings, including the server URL, client ID, and redirect URI, to initiate a connection to the SMART Health IT R4 sandbox. It uses synthetic patient data for educational and demonstration purposes only and is not intended for real-world use.
+
+## Launch Instructions
+
+#### 1. Open VaxHx at https://r4113n.github.io/VaxHx/ 
+#### 2. Select **Sign in** 
+- Use the **Sign in** button in the upper-right corner or the hyperlink in the middle of the page.
+#### 3. Patient Login
+- Select a synthetic patient from the dropdown and **login**. The sandbox will accept any password.
+#### 4. Authorize App Launch
+- Review the requested permissions and select **approve**.
+
+
 
 ## Files
 
