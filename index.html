@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#315f78">
   <title>VaxHx | My Record of Vaccines</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       color-scheme: light;
@@ -28,11 +29,20 @@
     main { max-width: 58rem; margin: 0 auto; }
     .app-shell { background: var(--warm); border: 1px solid #d5e0df; border-radius: 1.25rem; padding: clamp(1rem, 4vw, 2rem); box-shadow: 0 0.75rem 2.5rem rgba(49, 95, 120, 0.08); }
     .brand-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
-    .brand-logo { display: block; width: min(100%, 17.5rem); height: auto; flex: 0 1 17.5rem; }
-    .view-badge { align-self: flex-start; white-space: nowrap; border: 1px solid #b8d3cc; background: var(--mint); color: #254c50; border-radius: 999px; padding: 0.35rem 0.75rem; font-size: 0.875rem; font-weight: 700; }
+    .brand-logo { display: block; width: min(100%, 19rem); height: auto; flex: 0 1 19rem; transform: translateX(-1.75rem); }
+    .view-badge { align-self: flex-start; white-space: nowrap; border: 1px solid #b8d3cc; background: var(--mint); color: #254c50; border-radius: 999px; padding: 0.35rem 0.75rem; font-size: 0.95rem; font-weight: 700; }
+    .view-badge-link { display: inline-block; text-decoration: none; }
+    .view-badge-link:hover { background: #d0e5df; }
+    .signed-out a.view-badge-link { color: #254c50; font-weight: 700; }
     .eyebrow { margin: 0 0 0.8rem; color: var(--muted); font-size: 0.82rem; font-weight: 750; letter-spacing: 0.09em; text-transform: uppercase; }
     .panel { background: #fff; border: 1px solid var(--line); border-radius: 1rem; padding: clamp(1rem, 3vw, 1.5rem); margin: 0 0 1rem; }
-    h2 { color: #263f4b; font-size: 1.25rem; line-height: 1.25; margin: 0 0 1rem; }
+    .record-overview { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1rem; align-items: stretch; }
+    .record-overview > .panel { min-width: 0; }
+    .identity-grid { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 0.15rem; margin: 0; }
+    .identity-grid dt { margin-top: 0.55rem; color: var(--muted); font-weight: 700; }
+    .identity-grid dt:first-child { margin-top: 0; }
+    .identity-grid dd { min-width: 0; margin: 0; color: #20343f; font-weight: 400; text-align: left; overflow-wrap: anywhere; }
+    h2 { color: #263f4b; font-size: 1.3rem; line-height: 1.25; margin: 0 0 1rem; }
     .summary { background: var(--mint); border-color: #c4dbd5; }
     .summary-number { color: var(--slate); font-size: clamp(2.3rem, 8vw, 3.1rem); font-weight: 750; line-height: 1; margin: 0; font-variant-numeric: tabular-nums; }
     .summary-label { font-size: 1.05rem; font-weight: 700; margin: 0.5rem 0 0; }
@@ -45,10 +55,14 @@
     th:last-child, td:last-child { padding-right: 0; text-align: right; }
     tbody tr:last-child td { border-bottom: 0; }
     .vaccine-name { color: #243d49; font-weight: 700; }
+    .vaccine-group-button { display: block; border: 0; padding: 0; color: inherit; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+    .vaccine-group-button:hover .vaccine-name { color: var(--slate); text-decoration: underline; }
+    .vaccine-group-button:focus-visible { outline: 3px solid #1d4558; outline-offset: 3px; border-radius: 0.2rem; }
     .record-status { display: block; color: var(--muted); font-size: 0.9rem; }
     .record-detail { display: block; margin-top: 0.2rem; color: #405661; font-size: 0.9rem; overflow-wrap: anywhere; }
     .record-detail strong { color: #263f4b; }
     .actions { display: grid; gap: 0.65rem; margin-top: 1rem; }
+    #back-to-groups { margin-top: 1rem; }
     .button { min-height: 2.9rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border: 1px solid var(--slate); border-radius: 0.75rem; padding: 0.65rem 1rem; color: var(--slate); background: #fff; font-weight: 700; text-align: center; cursor: pointer; text-decoration: none; }
     .button:hover { background: #f0f5f5; }
     .button:focus-visible, a:focus-visible, textarea:focus-visible, dialog:focus-visible { outline: 3px solid #1d4558; outline-offset: 3px; }
@@ -60,7 +74,11 @@
     .info-heading h2 { margin-bottom: 0; }
     .info-icon { width: 1.5rem; height: 1.5rem; display: inline-grid; place-items: center; border: 2px solid var(--slate); color: var(--slate); border-radius: 50%; font-size: 0.9rem; font-weight: 800; }
     .error { color: #7d2525; background: #fff7f5; border-left: 0.3rem solid #9c3434; border-radius: 0.25rem; padding: 0.75rem 1rem; }
-    .signed-out { padding: 1rem; }
+    .signed-out { padding: clamp(1rem, 4vw, 2rem); }
+    .welcome-intro { margin-bottom: 1.5rem; }
+    .welcome-intro h2 { color: #287d73; font-size: clamp(1.45rem, 3vw, 1.8rem); line-height: 1.25; margin: 0 0 0.75rem; }
+    .welcome-intro p { margin: 0; max-width: 65ch; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     .signed-out a { color: var(--slate); font-weight: 650; }
     .sign-out { display: inline-block; margin: 0.35rem 0.1rem; color: var(--slate); font-weight: 650; }
     dialog { width: min(38rem, calc(100% - 2rem)); max-height: min(88vh, 48rem); overflow: auto; border: 1px solid #b8cbd0; border-radius: 1rem; padding: 1.25rem; color: #20343f; background: var(--warm); box-shadow: 0 1rem 3rem rgba(22, 45, 56, 0.25); }
@@ -70,11 +88,21 @@
     dialog textarea { width: 100%; min-height: 13rem; resize: vertical; border: 1px solid #9fb3ba; border-radius: 0.55rem; padding: 0.75rem; color: #20343f; background: #fff; }
     .dialog-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1rem; }
     .dialog-message { min-height: 1.5rem; color: #254c50; }
+    .share-options { border: 1px solid var(--line); border-radius: 0.65rem; padding: 0.75rem 1rem; margin: 1rem 0; }
+    .share-options legend { padding: 0 0.35rem; color: #263f4b; font-weight: 700; }
+    .share-choice { display: flex; align-items: flex-start; gap: 0.55rem; margin: 0.45rem 0; font-weight: 500; }
+    .share-choice input { margin-top: 0.3rem; }
+    .share-disclosure { border-left: 0.25rem solid var(--sage); padding-left: 0.75rem; }
+    .qr-code { width: fit-content; max-width: 100%; margin: 1rem auto; padding: 0.75rem; border: 1px solid var(--line); border-radius: 0.65rem; background: #fff; }
+    .qr-code img, .qr-code canvas { max-width: 100%; height: auto; }
+    @media (max-width: 42rem) {
+      .record-overview { grid-template-columns: 1fr; }
+    }
     @media (max-width: 34rem) {
       body { padding: 0.5rem; }
       .app-shell { border-radius: 0.8rem; padding: 0.85rem; }
       .brand-header { flex-direction: column; align-items: flex-start; gap: 0.7rem; }
-      .brand-logo { width: min(100%, 17.5rem); flex-basis: auto; }
+      .brand-logo { width: min(100%, 17rem); flex-basis: auto; transform: translateX(-1.75rem); }
       .view-badge { font-size: 0.78rem; padding: 0.3rem 0.55rem; }
       th, td { padding: 0.75rem 0.4rem; }
       .dialog-actions { display: grid; }
@@ -85,11 +113,17 @@
 <body>
   <main>
     <section id="signed-out" class="app-shell signed-out" aria-labelledby="signed-out-heading">
-      <h1 id="signed-out-heading">VaxHx</h1>
-      <p>My Record of Vaccines</p>
-      <p>Sign in as the patient to view immunization records from the connected healthcare system.</p>
+      <header class="brand-header">
+        <img class="brand-logo" src="./vaxhx-logo.svg" alt="">
+        <a class="view-badge view-badge-link" href="./launch.html">Sign in</a>
+      </header>
+      <h1 id="signed-out-heading" class="visually-hidden">VaxHx — My Record of Vaccines</h1>
+      <div class="welcome-intro">
+        <h2>Your vaccination history, simplified.</h2>
+        <p>VaxHx makes it easier to retrieve and share your immunization history. Access records from connected healthcare providers and securely share your vaccination information when it's needed.</p>
+      </div>
+      <p>Sign in to connect to your healthcare provider and view your vaccination records.</p>
       <ul>
-        <li><a href="./launch.html">Sign in</a></li>
         <li><a href="./health.html">Health check</a></li>
       </ul>
     </section>
@@ -99,41 +133,44 @@
     <div id="record" class="app-shell" hidden>
       <header class="brand-header">
         <img class="brand-logo" src="./vaxhx-logo.svg" alt="VaxHx — My Record of Vaccines">
-        <span class="view-badge">Patient View</span>
+        <a href="./" id="sign-out" class="view-badge view-badge-link">Sign out</a>
       </header>
 
-      <section class="panel" aria-labelledby="identity-heading">
-        <h2 id="identity-heading" class="eyebrow">Your Information</h2>
-        <dl class="identity-grid">
-          <dt>Name</dt><dd id="name"></dd>
-          <dt>Gender</dt><dd id="gender"></dd>
-          <dt>Date of Birth</dt><dd id="birth-date"></dd>
-          <dt>Age</dt><dd id="age"></dd>
-        </dl>
-      </section>
+      <div class="record-overview">
+        <section class="panel" aria-labelledby="identity-heading">
+          <h2 id="identity-heading" class="eyebrow">My Information</h2>
+          <dl class="identity-grid">
+            <dt>Name</dt><dd id="name"></dd>
+            <dt>Gender</dt><dd id="gender"></dd>
+            <dt>Date of Birth</dt><dd id="birth-date"></dd>
+          </dl>
+        </section>
 
-      <section class="panel summary" aria-labelledby="summary-heading">
+        <section class="panel summary" aria-labelledby="summary-heading">
         <h2 id="summary-heading" class="eyebrow">Immunization Summary</h2>
         <p id="summary-count" class="summary-number" aria-live="polite">—</p>
         <p class="summary-label">Recorded immunizations</p>
-        <p class="summary-note">Records retrieved from your connected healthcare system. This may not include every vaccination you have received.</p>
-      </section>
+          <p class="summary-note">Records retrieved from your connected healthcare system.</p>
+          <p class="summary-note">This may not include every vaccination you have received.</p>
+        </section>
+      </div>
 
       <section class="panel" aria-labelledby="history-heading">
-        <p class="eyebrow">Your record</p>
-        <h2 id="history-heading">My Immunization History</h2>
+        <h2 id="history-heading" class="eyebrow" tabindex="-1">My Vaccine History</h2>
+        <p id="history-caption" class="summary-note">Select a vaccine below to view all recorded doses, listed from most recent to oldest.</p>
+        <p id="history-caption" class="summary-note">Please note that this may not be your complete vaccine history. The information displayed reflects vaccination records available through your connected healthcare providers.</p>
+        <button id="back-to-groups" class="button" type="button" hidden>Back to vaccine types</button>
         <p id="vaccine-loading" role="status" aria-live="polite">Loading your immunization records…</p>
         <p id="empty-state" hidden>The connected system has no matching immunization records for you.</p>
         <div id="history-content" hidden>
           <div id="history-table" class="table-wrap">
             <table>
-              <caption class="visually-hidden">Immunization records retrieved from your connected healthcare system</caption>
-              <thead><tr><th scope="col">Vaccine</th><th scope="col">Date administered</th></tr></thead>
+              <thead><tr><th scope="col" class="eyebrow">Vaccine name</th><th scope="col" class="eyebrow">Date administered</th></tr></thead>
               <tbody id="vaccine-list"></tbody>
             </table>
           </div>
           <div class="actions">
-            <button id="view-all" class="button" type="button" hidden aria-expanded="false">View All Immunizations</button>
+            <button id="view-all" class="button" type="button" hidden aria-expanded="false">View All Vaccine Types</button>
             <button id="share-record" class="button button-primary" type="button">Share My Immunization Record</button>
           </div>
         </div>
@@ -141,25 +178,36 @@
 
       <section class="panel info-panel" aria-labelledby="record-info-heading">
         <div class="info-heading"><span class="info-icon" aria-hidden="true">i</span><h2 id="record-info-heading">Record Information</h2></div>
-        <p class="muted">This information reflects records available through connected healthcare systems. It may not represent your complete immunization history.</p>
+        <p class="muted">This information reflects records available through connected healthcare providers. It may not represent your complete immunization history.</p>
       </section>
 
-      <p><a href="./" id="sign-out" class="sign-out">Sign out</a></p>
     </div>
 
     <p id="error" class="error" role="alert" hidden></p>
 
     <dialog id="share-dialog" aria-labelledby="share-heading" aria-describedby="share-description">
       <h2 id="share-heading">Review your immunization record</h2>
-      <p id="share-description">Review the information below. Choose Share to open your device’s sharing options, or Copy to place this text on your clipboard.</p>
-      <label for="share-preview">Information to share</label>
+      <p id="share-description">Choose which records to include, then review the text before sharing or copying it.</p>
+      <fieldset class="share-options">
+        <legend>Records to share</legend>
+        <label class="share-choice"><input type="radio" name="share-scope" value="all" checked> All recorded vaccines</label>
+        <label class="share-choice"><input type="radio" name="share-scope" value="recent"> Only the most recent of each vaccine</label>
+      </fieldset>
+      <p id="share-selection-summary" class="muted" aria-live="polite"></p>
+      <label for="share-preview">Review the plain-text record</label>
       <textarea id="share-preview" readonly></textarea>
-      <p id="share-message" class="dialog-message" role="status" aria-live="polite"></p>
+      <p class="muted share-disclosure">Creating a SMART Health Link sends the selected immunization data, encrypted, to the public SHL demo service. Anyone with the resulting link or QR code may be able to access it until the demo link expires.</p>
       <div class="dialog-actions">
-        <button id="native-share" class="button button-primary" type="button">Share</button>
-        <button id="copy-share" class="button" type="button">Copy</button>
+        <button id="native-share" class="button button-primary" type="button">Share text</button>
+        <button id="copy-share" class="button" type="button">Copy text</button>
+        <button id="create-health-link" class="button" type="button">Create SMART Health Link</button>
         <button id="close-share" class="button" type="button">Close</button>
       </div>
+      <p id="share-message" class="dialog-message" role="status" aria-live="polite"></p>
+      <label for="share-link" id="share-link-label" hidden>SMART Health Link</label>
+      <textarea id="share-link" hidden readonly></textarea>
+      <div id="qr" class="qr-code" role="img" aria-label="QR code for the SMART Health Link" hidden></div>
+      <button id="copy-health-link" class="button" type="button" hidden>Copy SMART Health Link</button>
     </dialog>
   </main>
   <script>
@@ -167,8 +215,25 @@
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
     var sessionStarted = false;
     var immunizationEntries = [];
-    var showAllImmunizations = false;
+    var vaccineGroups = [];
+    var selectedVaccineGroupKey = "";
+    var showAllVaccineGroups = false;
 
+    var staleSignIn = false;
+    if (params.has("code")) {
+      try {
+        var stateKey = params.get("state") || JSON.parse(sessionStorage.getItem("SMART_KEY"));
+        var storedState = JSON.parse(sessionStorage.getItem(stateKey));
+        staleSignIn = !storedState || !!(storedState.tokenResponse && storedState.tokenResponse.access_token);
+      } catch (error) {
+        staleSignIn = true;
+      }
+    }
+
+    if (staleSignIn) {
+      sessionStorage.clear();
+      location.replace(new URL("launch.html", location.href).href);
+    } else {
     // Restores the authorized SMART session and requests Patient.read first;
     // its id scopes the Immunization search, while errors appear as readable text.
     FHIR.oauth2.ready()
@@ -187,6 +252,7 @@
           showError("Could not load your patient record. Please sign in again.");
         }
       });
+    }
 
     document.getElementById("sign-out").addEventListener("click", function (event) {
       event.preventDefault();
@@ -195,8 +261,11 @@
     });
 
     document.getElementById("view-all").addEventListener("click", function () {
-      showAllImmunizations = !showAllImmunizations;
+      showAllVaccineGroups = !showAllVaccineGroups;
       renderImmunizations();
+    });
+    document.getElementById("back-to-groups").addEventListener("click", function () {
+      returnToVaccineGroups();
     });
 
     document.getElementById("share-record").addEventListener("click", function () {
@@ -211,6 +280,18 @@
     document.getElementById("copy-share").addEventListener("click", function () {
       copyReviewedRecord();
     });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="share-scope"]'), function (choice) {
+      choice.addEventListener("change", function () {
+        clearHealthLinkDisplay();
+        updateSharePreview();
+      });
+    });
+    document.getElementById("create-health-link").addEventListener("click", function () {
+      createHealthLink();
+    });
+    document.getElementById("copy-health-link").addEventListener("click", function () {
+      copyHealthLink();
+    });
 
     // Reads Patient.name, gender, and birthDate, then displays identity before
     // vaccine data finishes loading so an Immunization error leaves identity visible.
@@ -218,9 +299,11 @@
       document.getElementById("loading").hidden = true;
       document.getElementById("record").hidden = false;
       document.getElementById("name").textContent = formatName(patient);
-      document.getElementById("gender").textContent = patient.gender || "Not recorded";
-      document.getElementById("birth-date").textContent = patient.birthDate || "Not recorded";
-      document.getElementById("age").textContent = formatAge(patient.birthDate);
+      var gender = patient.gender || "";
+      document.getElementById("gender").textContent = gender
+        ? gender.charAt(0).toUpperCase() + gender.slice(1)
+        : "Not recorded";
+      document.getElementById("birth-date").textContent = formatBirthDate(patient.birthDate);
     }
 
     // Requests completed Immunization resources for client.patient.id and either
@@ -256,6 +339,7 @@
         });
 
         document.getElementById("vaccine-loading").hidden = true;
+        vaccineGroups = groupImmunizations(immunizationEntries);
         document.getElementById("summary-count").textContent = String(immunizationEntries.length);
         document.getElementById("history-content").hidden = false;
         if (!immunizationEntries.length) {
@@ -264,7 +348,7 @@
           document.getElementById("view-all").hidden = true;
           return;
         }
-        document.getElementById("view-all").hidden = immunizationEntries.length <= 5;
+        document.getElementById("view-all").hidden = vaccineGroups.length <= 5;
         renderImmunizations();
       }).catch(function () {
         document.getElementById("vaccine-loading").hidden = true;
@@ -320,22 +404,138 @@
 
     // Reads vaccineCode.display/text/code and occurrenceDateTime, then draws five
     // records or all records according to View All Immunizations.
+    // Groups retrieved records by the exact vaccineCode system and code,
+    // then orders groups by their newest vaccination for the overview.
+    function groupImmunizations(entries) {
+      var groupsByCode = Object.create(null);
+      entries.forEach(function (entry) {
+        var key = entry.coding.system + "|" + entry.coding.code;
+        if (!groupsByCode[key]) {
+          var concept = entry.resource.vaccineCode || {};
+          groupsByCode[key] = {
+            key: key,
+            label: entry.coding.display || concept.text || entry.coding.code || "Vaccine",
+            entries: []
+          };
+        }
+        groupsByCode[key].entries.push(entry);
+      });
+      return Object.keys(groupsByCode).map(function (key) {
+        var group = groupsByCode[key];
+        group.entries.sort(function (a, b) {
+          return timestamp(b.resource) - timestamp(a.resource);
+        });
+        return group;
+      }).sort(function (a, b) {
+        return timestamp(b.entries[0].resource) - timestamp(a.entries[0].resource);
+      });
+    }
+
+    // Shows the vaccine-category overview or the selected category's full history
+    // using the Immunization resources already retrieved for this signed-in patient.
     function renderImmunizations() {
+      if (selectedVaccineGroupKey) {
+        renderSelectedVaccineGroup();
+      } else {
+        renderVaccineGroups();
+      }
+    }
+
+    // Displays the five vaccine categories with the newest latest-record dates,
+    // or every category when the patient chooses View All Vaccine Types.
+    function renderVaccineGroups() {
       var list = document.getElementById("vaccine-list");
       list.textContent = "";
-      var visibleEntries = showAllImmunizations ? immunizationEntries : immunizationEntries.slice(0, 5);
-      visibleEntries.forEach(function (entry) {
-        var resource = entry.resource;
-        var concept = resource.vaccineCode || {};
-        var label = entry.coding.display || concept.text || entry.coding.code || "Vaccine";
-        var row = document.createElement("tr");
-        var vaccineCell = document.createElement("td");
+      document.getElementById("history-heading").textContent = "My Vaccine History";
+      document.getElementById("history-caption").textContent = "Select a vaccine below to view all recorded doses, listed from most recent to oldest.";
+      document.getElementById("back-to-groups").hidden = true;
+      var visibleGroups = showAllVaccineGroups ? vaccineGroups : vaccineGroups.slice(0, 5);
+      visibleGroups.forEach(function (group) {
+        list.appendChild(createImmunizationRow(group.entries[0], group));
+      });
+
+      var viewButton = document.getElementById("view-all");
+      viewButton.hidden = vaccineGroups.length <= 5;
+      viewButton.setAttribute("aria-expanded", String(showAllVaccineGroups));
+      viewButton.textContent = showAllVaccineGroups ? "Show Fewer Vaccine Types" : "View All Vaccine Types";
+    }
+
+    // Displays every retrieved record for the chosen vaccine code, newest first,
+    // including dose, series, date, and performer details when available.
+    function renderSelectedVaccineGroup() {
+      var group = vaccineGroups.filter(function (item) {
+        return item.key === selectedVaccineGroupKey;
+      })[0];
+      if (!group) {
+        selectedVaccineGroupKey = "";
+        renderVaccineGroups();
+        return;
+      }
+      var list = document.getElementById("vaccine-list");
+      list.textContent = "";
+      document.getElementById("history-heading").textContent = group.label + " vaccines";
+      document.getElementById("history-caption").textContent = "All recorded " + group.label + " immunizations, newest first";
+      document.getElementById("back-to-groups").hidden = false;
+      document.getElementById("view-all").hidden = true;
+      group.entries.forEach(function (entry) {
+        list.appendChild(createImmunizationRow(entry, null));
+      });
+    }
+
+    // Opens the category's detail view using its already-loaded Immunization records.
+    function openVaccineGroup(key) {
+      selectedVaccineGroupKey = key;
+      renderImmunizations();
+      document.getElementById("history-heading").focus();
+    }
+
+    // Returns to the vaccine-category overview without making another FHIR request.
+    function returnToVaccineGroups() {
+      selectedVaccineGroupKey = "";
+      renderImmunizations();
+      document.getElementById("history-heading").focus();
+    }
+
+    // Builds one table row from a FHIR Immunization; overview rows open the group,
+    // while detail rows show each record's dose/series and any named performer.
+    function createImmunizationRow(entry, group) {
+      var resource = entry.resource;
+      var concept = resource.vaccineCode || {};
+      var label = entry.coding.display || concept.text || entry.coding.code || "Vaccine";
+      var row = document.createElement("tr");
+      var vaccineCell = document.createElement("td");
+      var recordDetails = getImmunizationDetails(resource);
+
+      if (group) {
+        var openButton = document.createElement("button");
+        openButton.type = "button";
+        openButton.className = "vaccine-group-button";
+        openButton.setAttribute("aria-label", "Show all " + group.label + " immunization records");
+        openButton.addEventListener("click", function () { openVaccineGroup(group.key); });
+        var buttonName = document.createElement("span");
+        buttonName.className = "vaccine-name";
+        buttonName.textContent = group.label;
+        openButton.appendChild(buttonName);
+        var groupHint = document.createElement("span");
+        groupHint.className = "record-status";
+        groupHint.textContent = group.entries.length + (group.entries.length === 1 ? " record · view history" : " records · view history");
+        openButton.appendChild(groupHint);
+        vaccineCell.appendChild(openButton);
+        recordDetails.filter(function (detail) {
+          return detail.label === "Dose" || detail.label === "Series";
+        }).forEach(function (detail) {
+          appendRecordDetail(vaccineCell, detail.label, detail.value);
+        });
+        var latestStatus = document.createElement("span");
+        latestStatus.className = "record-status";
+        latestStatus.textContent = "Most recent record";
+        vaccineCell.appendChild(latestStatus);
+      } else {
         var vaccineName = document.createElement("span");
         vaccineName.className = "vaccine-name";
         vaccineName.textContent = label;
         vaccineCell.appendChild(vaccineName);
         vaccineCell.appendChild(document.createElement("br"));
-        var recordDetails = getImmunizationDetails(resource);
         recordDetails.filter(function (detail) {
           return detail.label === "Dose" || detail.label === "Series";
         }).forEach(function (detail) {
@@ -345,31 +545,26 @@
         status.className = "record-status";
         status.textContent = "Recorded";
         vaccineCell.appendChild(status);
+      }
 
-        var dateCell = document.createElement("td");
-        var date = resource.occurrenceDateTime || resource.effectiveDateTime || resource.issued || resource.recorded || "";
-        if (date) {
-          var time = document.createElement("time");
-          time.dateTime = date;
-          time.textContent = formatDate(date);
-          dateCell.appendChild(time);
-        } else {
-          dateCell.textContent = "Date not recorded";
-        }
-        recordDetails.filter(function (detail) {
-          return detail.label === "Performed by";
-        }).forEach(function (detail) {
-          appendRecordDetail(dateCell, detail.label, detail.value);
-        });
-        row.appendChild(vaccineCell);
-        row.appendChild(dateCell);
-        list.appendChild(row);
+      var dateCell = document.createElement("td");
+      var date = resource.occurrenceDateTime || resource.effectiveDateTime || resource.issued || resource.recorded || "";
+      if (date) {
+        var time = document.createElement("time");
+        time.dateTime = date;
+        time.textContent = formatDate(date);
+        dateCell.appendChild(time);
+      } else {
+        dateCell.textContent = "Date not recorded";
+      }
+      recordDetails.filter(function (detail) {
+        return detail.label === "Performed by";
+      }).forEach(function (detail) {
+        appendRecordDetail(dateCell, detail.label, detail.value);
       });
-
-      var viewButton = document.getElementById("view-all");
-      viewButton.hidden = immunizationEntries.length <= 5;
-      viewButton.setAttribute("aria-expanded", String(showAllImmunizations));
-      viewButton.textContent = showAllImmunizations ? "Show Fewer Immunizations" : "View All Immunizations";
+      row.appendChild(vaccineCell);
+      row.appendChild(dateCell);
+      return row;
     }
 
     // Reads doseQuantity.value/unit, protocolApplied series and dose numbers,
@@ -452,17 +647,31 @@
       }).format(parsed);
     }
 
-    // Builds a visible preview from the loaded FHIR records; the patient reviews
-    // the names and dates before choosing a sharing or copy action.
-    function openSharePreview() {
+    // Reads the selected sharing option and uses the existing vaccine groups;
+    // the patient sees all retrieved records or only each category's newest record.
+    function getSelectedShareEntries() {
+      var selected = document.querySelector('input[name="share-scope"]:checked');
+      if (selected && selected.value === "recent") {
+        return vaccineGroups.map(function (group) { return group.entries[0]; }).filter(Boolean);
+      }
+      return immunizationEntries.slice();
+    }
+
+    // Reads the chosen Immunization vaccineCode, occurrence date, dose, series,
+    // and performer fields to create the plain-text review the patient sees.
+    function formatShareText(entries) {
       var name = document.getElementById("name").textContent;
+      var selected = document.querySelector('input[name="share-scope"]:checked');
+      var range = selected && selected.value === "recent"
+        ? "Most recent immunization in each vaccine category"
+        : "All retrieved immunizations";
       var lines = [
         "VaxHx — My Record of Vaccines",
         name ? "Patient: " + name : "",
-        "Recorded immunizations in connected healthcare system: " + immunizationEntries.length,
+        range + " (" + entries.length + "):",
         ""
       ];
-      immunizationEntries.forEach(function (entry) {
+      entries.forEach(function (entry) {
         var concept = entry.resource.vaccineCode || {};
         var label = entry.coding.display || concept.text || entry.coding.code || "Vaccine";
         var date = entry.resource.occurrenceDateTime || entry.resource.effectiveDateTime
@@ -472,11 +681,168 @@
           lines.push("  " + detail.label + ": " + detail.value);
         });
       });
-      lines.push("", "Records available through connected healthcare systems may not represent a complete immunization history.");
-      document.getElementById("share-preview").value = lines.filter(function (line, index) {
+      lines.push("", "Records available through connected healthcare providers may not represent a complete immunization history.");
+      return lines.filter(function (line, index) {
         return line !== "" || index === 3 || index === lines.length - 2;
       }).join("\n");
+    }
+
+    // Reads the current selection and displays its exact text before any share,
+    // copy, or encrypted upload action can happen.
+    function updateSharePreview() {
+      var entries = getSelectedShareEntries();
+      document.getElementById("share-preview").value = formatShareText(entries);
+      document.getElementById("share-selection-summary").textContent =
+        entries.length + (entries.length === 1 ? " immunization selected." : " immunizations selected.");
+    }
+
+    // Clears any previously created link when the patient changes which records
+    // are selected, so the displayed QR cannot be confused with the new preview.
+    function clearHealthLinkDisplay() {
+      document.getElementById("share-link").value = "";
+      document.getElementById("share-link").hidden = true;
+      document.getElementById("share-link-label").hidden = true;
+      document.getElementById("qr").textContent = "";
+      document.getElementById("qr").hidden = true;
+      document.getElementById("copy-health-link").hidden = true;
       document.getElementById("share-message").textContent = "";
+    }
+
+    // Builds an FHIR R4 collection Bundle from only the selected Immunization
+    // resources, so the SHL contains no IPS, Patient, or unrelated resources.
+    function createImmunizationBundle(entries) {
+      return {
+        resourceType: "Bundle",
+        type: "collection",
+        timestamp: new Date().toISOString(),
+        entry: entries.map(function (entry) {
+          return { resource: entry.resource };
+        })
+      };
+    }
+
+    // Encodes text or bytes as base64url for the key and SMART Health Link payload.
+    function base64url(value) {
+      var bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
+      var binary = "";
+      bytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
+      return btoa(binary).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+    }
+
+    // Creates a random-key encrypted FHIR Bundle, requests a new SHL from the
+    // demo API, uploads the JWE, and displays a SMART Health Link QR for the patient.
+    async function createHealthLink() {
+      var button = document.getElementById("create-health-link");
+      var status = document.getElementById("share-message");
+      var entries = getSelectedShareEntries();
+      if (!entries.length) {
+        status.textContent = "There are no immunization records available to put in a health link.";
+        return;
+      }
+      if (typeof QRCode === "undefined" || !window.crypto || !crypto.getRandomValues) {
+        status.textContent = "The QR or secure encryption feature is unavailable in this browser.";
+        return;
+      }
+
+      button.disabled = true;
+      clearHealthLinkDisplay();
+      status.textContent = "Encrypting the selected immunization records…";
+      try {
+        var jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
+        var bundle = createImmunizationBundle(entries);
+        var keyBytes = crypto.getRandomValues(new Uint8Array(32));
+        var key = base64url(keyBytes);
+        var token = await new jose.CompactEncrypt(new TextEncoder().encode(JSON.stringify(bundle)))
+          .setProtectedHeader({ alg: "dir", enc: "A256GCM", cty: "application/fhir+json" })
+          .encrypt(keyBytes);
+
+        status.textContent = "Sending the encrypted file to the public SHL demo service…";
+        var created = await fetch("https://api.vaxx.link/api/shl", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: "{}"
+        });
+        if (!created.ok) {
+          throw new Error("The SHL service could not create a link (" + created.status + ").");
+        }
+        var shl = await created.json();
+        if (!shl || !shl.id || !shl.managementToken) {
+          throw new Error("The SHL service returned an incomplete response.");
+        }
+
+        var uploaded = await fetch("https://api.vaxx.link/api/shl/" + encodeURIComponent(shl.id) + "/file", {
+          method: "POST",
+          headers: {
+            "content-type": "application/fhir+json",
+            authorization: "Bearer " + shl.managementToken
+          },
+          body: token
+        });
+        if (!uploaded.ok) {
+          throw new Error("The SHL service could not host the encrypted file (" + uploaded.status + ").");
+        }
+
+        var payload = {
+          url: "https://api.vaxx.link/api/shl/" + shl.id,
+          key: key,
+          label: "VaxHx Immunization Records"
+        };
+        var shlink = "shlink:/" + base64url(JSON.stringify(payload));
+        var viewer = "https://viewer.tcpdev.org/shlink.html#" + shlink;
+        document.getElementById("share-link").value = viewer;
+        document.getElementById("share-link").hidden = false;
+        document.getElementById("share-link-label").hidden = false;
+        drawQr(viewer);
+        document.getElementById("copy-health-link").hidden = false;
+        status.textContent = "Your encrypted immunization link is ready. Scan the QR code or copy the link to share it.";
+      } catch (error) {
+        status.textContent = "Could not create the SMART Health Link. " +
+          (error && error.message ? error.message : "Check your connection and try again.");
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    // Draws the link as a QR code in this page so the patient can show it to a
+    // provider; error correction level M follows the SMART Health Link guidance.
+    function drawQr(text) {
+      var holder = document.getElementById("qr");
+      holder.textContent = "";
+      holder.hidden = false;
+      new QRCode(holder, {
+        text: text,
+        width: 240,
+        height: 240,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    // Copies the created SMART Health Link after the patient chooses Copy Link;
+    // a failure selects the visible link so the patient can copy it manually.
+    function copyHealthLink() {
+      var field = document.getElementById("share-link");
+      var status = document.getElementById("share-message");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(field.value).then(function () {
+          status.textContent = "SMART Health Link copied to the clipboard.";
+        }).catch(function () {
+          field.focus();
+          field.select();
+          status.textContent = "Clipboard access was unavailable. The link is selected; copy it manually.";
+        });
+        return;
+      }
+      field.focus();
+      field.select();
+      status.textContent = "The link is selected; copy it manually.";
+    }
+
+    // Opens the text and selection controls before any sharing occurs; the patient
+    // sees the records and must press a separate action to upload an encrypted link.
+    function openSharePreview() {
+      clearHealthLinkDisplay();
+      document.getElementById("share-message").textContent = "";
+      updateSharePreview();
       document.getElementById("share-dialog").showModal();
     }
 
@@ -544,22 +910,38 @@
       return (given + " " + family).trim() || "Name not recorded";
     }
 
-    // Reads Patient.birthDate and today's date to display the patient's age in years.
-    function formatAge(birthDate) {
+    // Reads Patient.birthDate and formats full dates like April 12, 1986;
+    // patients see a clear fallback for missing dates and the year for partial dates.
+    function formatBirthDate(birthDate) {
       if (!birthDate) {
         return "Not recorded";
       }
       var parts = birthDate.split("-");
       var year = Number(parts[0]);
-      var month = Number(parts[1] || 1) - 1;
-      var day = Number(parts[2] || 1);
-      var today = new Date();
-      var age = today.getFullYear() - year;
-      if (today.getMonth() < month || (today.getMonth() === month && today.getDate() < day)) {
-        age -= 1;
+      var month = Number(parts[1] || 0);
+      var day = Number(parts[2] || 0);
+      if (!year || (parts.length > 1 && (!month || month > 12)) || (parts.length > 2 && (!day || day > 31))) {
+        return birthDate;
       }
-      return age + " years";
+      if (parts.length === 1) {
+        return String(year);
+      }
+      if (parts.length === 2) {
+        var monthDate = new Date(Date.UTC(year, month - 1, 1));
+        return new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric", timeZone: "UTC" }).format(monthDate);
+      }
+      var date = new Date(Date.UTC(year, month - 1, day));
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+        return birthDate;
+      }
+      return new Intl.DateTimeFormat(undefined, {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        timeZone: "UTC"
+      }).format(date);
     }
+
   </script>
 </body>
 </html>
