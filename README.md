@@ -67,9 +67,9 @@ View the VaxHx GitHub repository here: https://github.com/r4113n/VaxHx
 
 ## Requirement 6 — Kill the Clipboard
 
-Patients can choose to share their immunization records through plain-text format or by creating a SMART Health Link, inspired by the [CMS Kill the Clipboard](https://www.cms.gov/health-tech-ecosystem/early-adopters/kill-the-clipboard) initiative.
+Patients can share their immunization records through plain-text format or by creating a SMART Health Link, inspired by the [CMS Kill the Clipboard](https://www.cms.gov/health-tech-ecosystem/early-adopters/kill-the-clipboard) initiative.
 
-When a patient chooses SMART Health Link, VaxHx bundles available patient information and the selected immunization records. The bundle is encrypted using a randomly generated key and uploaded to the public SHL demo service. VaxHx then creates a SMART Health Link displays a QR code.
+When a patient chooses to create a SMART Health Link, VaxHx packages the available patient information and selected immunization records into a FHIR Bundle. The bundle is encrypted using a randomly generated key and uploaded to the public SHL demonstration service. VaxHx then creates a SMART Health Link and displays a QR code.
 
 Depending on the patient's selection and available data, the shared record can include patient name, date of birth, gender, vaccine names, administration dates, and dose, series, and performer information.
 
