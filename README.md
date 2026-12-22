@@ -65,6 +65,22 @@ View the VaxHx GitHub repository here: https://github.com/r4113n/VaxHx
 
 ## Requirement 5 — Responsible Development
 
+### Synthetic Data
+
+VaxHx uses the synthetic patient data from the SMART Health IT R4 sandbox which is a FHIR testing environment for development and demonstration purposes. No real patient information or protected health information (PHI) is used.
+
+### Secret Protection
+
+VaxHx uses a FHIR Client SDK to handle the authorization process including token exchange. Access tokens, passwords, and other sensitive credentials are not stored in the public GitHub repository or included in the application demonstration.
+
+### Limitations
+
+VaxHx is limited to the availability of the SMART sandbox and the synthetic patient data available. Immunization records may be incomplete or unavailable for some patients.
+
+The FHIR validator identified display-name discrepancies in the synthetic sandbox records. I reviewed the CDC’s CVX reference table and retained the original sandbox data to preserve its integrity. I also reviewed other validator messages, which included narrative recommendations and unrecognized sandbox metadata, but retained the original synthetic data. 
+
+Additionally, the SMART Health Link uses a public demonstration service and is intended for educational and testing purposes only. 
+
 ## Requirement 6 — Kill the Clipboard
 
 Patients can share their immunization records through plain-text format or by creating a SMART Health Link, inspired by the [CMS Kill the Clipboard](https://www.cms.gov/health-tech-ecosystem/early-adopters/kill-the-clipboard) initiative.
@@ -75,7 +91,7 @@ Depending on the patient's selection and available data, the shared record can i
 
 The application's digital sharing feature can help reduce paperwork, manual data entry, and human error. 
 
-Future improvements could include:
+Potential future improvements include:
 
 - Expanded control over which immunization records are shared, such as selecting the most recent dose of each vaccine while including all doses that complete a vaccine series.
 - Connect to multiple healthcare providers to deliver a more comprehensive immunization history.
