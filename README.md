@@ -34,13 +34,9 @@ VaxHx connects to the SMART Health IT R4 sandbox using synthetic patient data. T
 
 ## Requirement 1 — Working App and Clear Purpose
 
-### Purpose
+### Purpose and Intended Users
 
-VaxHx opens the door for people to access their health information from their healthcare providers. We promote health information portability by providing a convenient way for users to share their immunization histories and support them to make better-informed healthcare decisions through education and resources.
-
-### Intended Users
-
-VaxHx is designed for patients and parents who want to:
+VaxHx opens the door for people to access their health information from their healthcare providers. We promote health information portability by providing a convenient way for users to share their immunization histories and support them to make better-informed healthcare decisions through education and resources. VaxHx is designed for patients and parents who want to:
 
 - Review available vaccination records with details including date administered
 - Share immunization information with a healthcare provider, employer, or educational institution
