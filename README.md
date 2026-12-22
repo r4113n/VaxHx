@@ -4,29 +4,27 @@ VaxHx is a standalone, patient-facing SMART on FHIR application that allows pati
 
 ## Launch Instructions
 
-VaxHx connects to the SMART Health IT R4 sandbox using synthetic patient data. The application uses predefined configuration settings, including the server URL ` https://launch.smarthealthit.org/ `, client ID `my_web_app`, and redirect URI `https://r4113n.github.io/VaxHx/index.html`, to initiate the connection.
+VaxHx connects to the SMART Health IT R4 sandbox using synthetic patient data. The application uses predefined configuration settings, including the server URL, client ID `my_web_app`, and redirect URI `https://r4113n.github.io/VaxHx/index.html`, to initiate the connection.
 
 1. Open the URL and Sign In
    1. Visit VaxHx at https://r4113n.github.io/VaxHx/
    2. Select the **Sign in** button in the upper-right corner *OR* the **Sign in** link in the middle of the page.
-2. On the **Patient Login** screen, select a synthetic patient from the dropdown and **login**.
-   - The sandbox will accept any password.
-4. **Authorize App Launch** by reviewing the requested permissions and select **approve**.
-5. A successful launch should return the following:
+2. On the **Patient Login** screen, select a synthetic patient from the dropdown and **Log in**.
+   - The demonstration sandbox will accept any password for the selected synthetic patient.
+4. **Authorize App Launch** by reviewing the requested permissions and select **Approve**.
+5. After a successful launch, the dashboard displays the following:
    - **My Information** displays the patient's name and date of birth.
-   - **Immunization Summary** summarizes the total number of immunizations recorded from this connected provider.
-     - Some patients in the sandbox will return with zero recorded immunizations.
-     - Use ` Mr. Bret Abdul Hayes ` or ` Mr. Abdul Koepp ` to see returned immunizations.
+   - **Immunization Summary** summarizes the total number of matching completed immunization records retreived from the connected FHIR server.
+     - Some sandbox patients may have no matching immunization records.
+     - Use ` Mr. Bret Abdul Hayes ` or ` Mr. Abdul Koepp ` to explore available immunization records.
    - **My Vaccine History** categorizes vaccines by name and sorts by administration date, most recent first.
-     1. Select a vaccine category to view all recorded vaccines by that same name.
+     1. Select a vaccine category to view all recorded vaccination events associated with that category.
      2. Select **Back to vaccine types** to return to the category list.
    - **Share My Immunization Record**
      1. Choose to include all recorded vaccines or only the most recent of each.
      2. Choose to share via plain-text or create a SMART Health Link QR code.
-        - Plain-text is useful to copy your records if you are trying to share with an employer or educational institution.
-        - SMART Health Link is a secure way to share your records with a new healthcare provider.
      3. Select **Close** to return to VaxHx.
-6. To **Sign out**, select the respective button in the upper-right corner of the page.
+6. To **sign out**, select the respective button in the upper-right corner of the page.
 
 
 GitHub Repository: https://github.com/r4113n/VaxHx
