@@ -32,6 +32,8 @@
     .brand-logo { display: block; width: min(100%, 19rem); height: auto; flex: 0 1 19rem; transform: translateX(-1.75rem); }
     .view-badge { align-self: flex-start; white-space: nowrap; border: 1px solid #b8d3cc; background: var(--mint); color: #254c50; border-radius: 999px; padding: 0.35rem 0.75rem; font-size: 0.95rem; font-weight: 700; }
     .view-badge-link { display: inline-block; text-decoration: none; }
+    .header-actions { display: flex; flex-direction: column; align-items: flex-end; align-self: flex-start; gap: 0.5rem; }
+    .header-actions .view-badge { align-self: stretch; text-align: center; }
     .view-badge-link:hover { background: #d0e5df; }
     .signed-out a.view-badge-link { color: #254c50; font-weight: 700; }
     .eyebrow { margin: 0 0 0.8rem; color: var(--muted); font-size: 0.82rem; font-weight: 750; letter-spacing: 0.09em; text-transform: uppercase; }
@@ -165,7 +167,10 @@
     <div id="record" class="app-shell" hidden>
       <header class="brand-header">
         <img class="brand-logo" src="./vaxhx-logo.svg" alt="VaxHx — My Record of Vaccines">
-        <a href="./" id="sign-out" class="view-badge view-badge-link">Sign out</a>
+        <div class="header-actions">
+          <a href="./" id="sign-out" class="view-badge view-badge-link">Sign out</a>
+          <a class="view-badge view-badge-link" id="header-resources" href="https://www.cdc.gov/vaccines/hcp/current-vis/index.html" target="_blank" rel="noopener noreferrer">Resources</a>
+        </div>
       </header>
 
       <div class="record-overview">
@@ -280,15 +285,16 @@
   </main>
   <script>
     // Ask before opening the CDC website in a new tab.
-    var externalLink = document.getElementById("cdc-vis-link");
     var externalDialog = document.getElementById("external-link-dialog");
-    externalLink.addEventListener("click", function (event) {
-      if (typeof externalDialog.showModal !== "function") {
-        if (!window.confirm("Open the CDC website in a new tab?")) { event.preventDefault(); }
-        return;
-      }
-      event.preventDefault();
-      externalDialog.showModal();
+    [document.getElementById("cdc-vis-link"), document.getElementById("header-resources")].forEach(function (externalLink) {
+      externalLink.addEventListener("click", function (event) {
+        if (typeof externalDialog.showModal !== "function") {
+          if (!window.confirm("Open the CDC website in a new tab?")) { event.preventDefault(); }
+          return;
+        }
+        event.preventDefault();
+        externalDialog.showModal();
+      });
     });
     document.getElementById("external-link-cancel").addEventListener("click", function () {
       externalDialog.close();
