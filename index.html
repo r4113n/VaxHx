@@ -871,7 +871,7 @@
         resourceType: "Patient",
         id: signedInPatient.id
       };
-      ["name", "gender", "birthDate"].forEach(function (field) {
+      ["identifier", "name", "gender", "birthDate"].forEach(function (field) {
         if (signedInPatient[field] !== undefined) {
           patient[field] = JSON.parse(JSON.stringify(signedInPatient[field]));
         }
