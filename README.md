@@ -1,6 +1,6 @@
 # VaxHx - My Record of Vaccines
 
-VaxHx is a standalone, patient-facing SMART on FHIR application that allows patients to retrieve, review, and share their immunization history from a connected healthcare provider. 
+VaxHx is a standalone, patient-facing SMART on FHIR application that allows patients to retrieve, review, and share their immunization history from a connected healthcare provider. Visit VaxHx at https://r4113n.github.io/VaxHx/.
 
 ## Launch Instructions
 
@@ -22,7 +22,6 @@ VaxHx connects to the SMART Health IT R4 sandbox using synthetic patient data. T
    - **My Information** displays the patient's name and date of birth.
    - **Immunization Summary** summarizes the total number of matching completed immunization records retreived from the connected FHIR server.
      - Some sandbox patients may have no matching immunization records.
-     - Use ` Mr. Bret Abdul Hayes ` or ` Mr. Abdul Koepp ` to explore available immunization records.
    - **My Vaccine History** categorizes vaccines by name and sorts by administration date, most recent first.
      1. Select a vaccine category to view all recorded vaccination events associated with that category.
      2. Select **Back to vaccine types** to return to the category list.
