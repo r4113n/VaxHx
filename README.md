@@ -4,7 +4,13 @@ VaxHx is a standalone, patient-facing SMART on FHIR application that allows pati
 
 ## Launch Instructions
 
-VaxHx connects to the SMART Health IT R4 sandbox using synthetic patient data. The application uses predefined configuration settings, including the server URL, client ID `my_web_app`, and redirect URI `https://r4113n.github.io/VaxHx/index.html`, to initiate the connection.
+VaxHx connects to the SMART Health IT R4 sandbox using synthetic patient data. The application automatically configures the SMART connection using the following settings.
+- Sandbox: SMART Health IT R4
+- Client ID: my_web_app
+- Redirect URI: https://r4113n.github.io/VaxHx/index.html
+- Launch mode: Patient Standalone
+
+**No manual configuration is required to launch the application.**
 
 1. Open the URL and Sign In
    1. Visit VaxHx at https://r4113n.github.io/VaxHx/
@@ -28,6 +34,18 @@ VaxHx connects to the SMART Health IT R4 sandbox using synthetic patient data. T
 
 
 GitHub Repository: https://github.com/r4113n/VaxHx
+
+## Requirement 1 — Working App and Clear Purpose
+
+## Requirement 2 — FHIR Data Retrieval and Use
+
+## Requirement 3 — SMART Workflow and Settings
+
+## Requirement 4 — Accurate and Understandable Information
+
+## Requirement 5 — Responsible Development
+
+## Requirement 6 — Kill the Clipboard
 
 ## Files
 
