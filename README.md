@@ -32,10 +32,34 @@ VaxHx connects to the SMART Health IT R4 sandbox using synthetic patient data. T
 6. **Resources** can be found in the upper-right corner of the page, which links to the CDC's Vaccine Information Statements (VIS).
 7. To **sign out**, select the respective button in the upper-right corner of the page.
 
-
-GitHub Repository: https://github.com/r4113n/VaxHx
-
 ## Requirement 1 — Working App and Clear Purpose
+
+### Purpose
+
+VaxHx opens the door for people to access their health information from their healthcare providers. We promote health information portability by providing a convenient way for users to share their immunization histories and support them to make better-informed healthcare decisions through education and resources.
+
+### Intended Users
+
+VaxHx is designed for patients and parents who want to:
+
+- Review available vaccination records with details including date administered
+- Share immunization information with a healthcare provider, employer, or educational institution
+- Reduce the need to manually update a vaccination history
+  
+### Changes From the Starter Application
+
+VaxHx is developed from a forked repository on GitHub. The starter application demonstrated SMART on FHIR patient authorization, basic Patient and Observation resource retrieval, and IPS bundles with SMART Health Links.
+
+VaxHx made the following changes from the forked application:
+
+- Immunization resource retrieval
+- A branded patient-facing interface with immunization summary and vaccine history
+- Dose, series, and performer details when available
+- SMART Health Link creates an Immunization bundle 
+- Plain-text record sharing
+- Educational resources linked to an external page
+  
+View the VaxHx GitHub repository here: https://github.com/r4113n/VaxHx
 
 ## Requirement 2 — FHIR Data Retrieval and Use
 
