@@ -348,6 +348,7 @@
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
     var sessionStarted = false;
     var signedInPatient = null;
+    var fhirServerBase = "";
     var immunizationEntries = [];
     var vaccineGroups = [];
     var selectedVaccineGroupKey = "";
@@ -373,6 +374,7 @@
     FHIR.oauth2.ready()
       .then(function (client) {
         sessionStarted = true;
+        fhirServerBase = client.getState("serverUrl") || "";
         document.getElementById("signed-out").hidden = true;
         document.getElementById("loading").hidden = false;
         return client.patient.read().then(function (patient) {
@@ -862,8 +864,8 @@
       document.getElementById("share-message").textContent = "";
     }
 
-    // Builds an R4 collection with the patient's available demographics and
-    // selected Immunization resources. Age can be derived from birthDate.
+    // Builds a shared collection from copies, using UUIDs to link resources inside
+    // the bundle. Relative links to other resources use the original FHIR base.
     function createImmunizationBundle(entries) {
       var patient = {
         resourceType: "Patient",
@@ -871,12 +873,44 @@
       };
       ["name", "gender", "birthDate"].forEach(function (field) {
         if (signedInPatient[field] !== undefined) {
-          patient[field] = signedInPatient[field];
+          patient[field] = JSON.parse(JSON.stringify(signedInPatient[field]));
         }
       });
-      var bundleEntries = [{ resource: patient }].concat(entries.map(function (entry) {
-        return { resource: entry.resource };
+
+      var resources = [patient].concat(entries.map(function (entry) {
+        return JSON.parse(JSON.stringify(entry.resource));
       }));
+      var references = Object.create(null);
+      var base = fhirServerBase.replace(/\/+$/, "");
+      var bundleEntries = resources.map(function (resource) {
+        var fullUrl = "urn:uuid:" + crypto.randomUUID();
+        if (resource.id) {
+          var relative = resource.resourceType + "/" + resource.id;
+          references[relative] = fullUrl;
+          if (base) { references[base + "/" + relative] = fullUrl; }
+        }
+        return { fullUrl: fullUrl, resource: resource };
+      });
+
+      // Update only Reference.reference values in the copies. Keep contained
+      // references and external absolute URLs as they were received.
+      function linkReferences(value) {
+        if (!value || typeof value !== "object") { return; }
+        Object.keys(value).forEach(function (key) {
+          var item = value[key];
+          if (key === "reference" && typeof item === "string") {
+            if (references[item]) {
+              value[key] = references[item];
+            } else if (/^[A-Z][A-Za-z]+\/[A-Za-z0-9.-]+(?:\/_history\/[A-Za-z0-9.-]+)?$/.test(item)) {
+              if (!base) { throw new Error("The FHIR server address is unavailable for sharing."); }
+              value[key] = base + "/" + item;
+            }
+          } else {
+            linkReferences(item);
+          }
+        });
+      }
+      bundleEntries.forEach(function (entry) { linkReferences(entry.resource); });
       return {
         resourceType: "Bundle",
         type: "collection",
