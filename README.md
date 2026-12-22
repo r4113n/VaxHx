@@ -67,23 +67,21 @@ View the VaxHx GitHub repository here: https://github.com/r4113n/VaxHx
 
 ## Requirement 6 — Kill the Clipboard
 
-Patients can choose to share their immunization records through plain-text format or by creating a SMART Health Link, inspired by the CMS Kill the Clipboard initiative.
+Patients can choose to share their immunization records through plain-text format or by creating a SMART Health Link, inspired by the [CMS Kill the Clipboard](https://www.cms.gov/health-tech-ecosystem/early-adopters/kill-the-clipboard) initiative.
 
-VaxHx bundles available patient information and the selected immunization records which is then encrypted using a randomly generated key and uploaded to the public SHL demo service. A SMART Health Link is then created, and VaxHx displays a QR code.
+When a patient chooses SMART Health Link, VaxHx bundles available patient information and the selected immunization records. The bundle is encrypted using a randomly generated key and uploaded to the public SHL demo service. VaxHx then creates a SMART Health Link displays a QR code.
 
-Depending on the patient's selection and available data, the shared record can include patient name, date of birth, gender, vaccine names, administration dates, and dose, series, and performer information when available/present.
+Depending on the patient's selection and available data, the shared record can include patient name, date of birth, gender, vaccine names, administration dates, and dose, series, and performer information.
 
-VaxHx along with its Kill the Clipboard feature reduces paperwork, manual data entry, and human error. 
+The application's digital sharing feature can help reduce paperwork, manual data entry, and human error. 
 
-*Current Functionality?*
+Future improvements could include:
 
-### Future Improvements
-
-- Direct integration with a provider's electronic health record.
-- Increased control over selected records. For instance, a user could share the most recent of every vaccine but may want to include all vaccine doses that complete a series. 
-- Connect to multiple healthcare providers for a more comprehensive record of vaccinations.
-- Ability to manually enter and store immunizations, with a clear distinction between recorded vaccines retrieved from an EHR and vaccines that were manually entered.
-- Management of several patient profiles for families.
+- Expanded control over which immunization records are shared, such as selecting the most recent dose of each vaccine while including all doses that complete a vaccine series.
+- Connect to multiple healthcare providers to deliver a more comprehensive immunization history.
+- Allow users to manually enter vaccinations while distinguishing manually entered records from those retrieved from a FHIR server.
+- Support multiple patient profiles within one account, allowing users to manage and access immunization histories for family members.
+- Expanded EHR integration to improve access to and exchange of immunization information.
 
 ## Project Files
 
