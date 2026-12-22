@@ -29,7 +29,8 @@ VaxHx connects to the SMART Health IT R4 sandbox using synthetic patient data. T
      1. Choose to include all recorded vaccines or only the most recent of each.
      2. Choose to share via plain-text or create a SMART Health Link QR code.
      3. Select **Close** to return to VaxHx.
-6. To **sign out**, select the respective button in the upper-right corner of the page.
+6. **Resources** can be found in the upper-right corner of the page, which links to the CDC's Vaccine Information Statements (VIS).
+7. To **sign out**, select the respective button in the upper-right corner of the page.
 
 
 GitHub Repository: https://github.com/r4113n/VaxHx
