@@ -109,6 +109,8 @@
     .share-choice { display: flex; align-items: flex-start; gap: 0.55rem; margin: 0.45rem 0; font-weight: 500; }
     .share-choice input { margin-top: 0.3rem; }
     .share-disclosure { border-left: 0.25rem solid var(--sage); padding-left: 0.75rem; margin-top: 1rem; }
+    .share-disclosure h3 { margin: 0 0 0.35rem; color: #263f4b; font-size: 1rem; }
+    .share-disclosure p { margin: 0; }
     .share-panel { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 0.75rem; }
     dialog [hidden] { display: none; }
     #share-link { min-height: 4rem; overflow-wrap: anywhere; }
@@ -261,7 +263,11 @@
         <button id="create-health-link" class="button" type="button" aria-expanded="false" aria-controls="health-link-panel">SMART Health Link</button>
         <button id="close-share" class="button" type="button">Close</button>
       </div>
-      <p class="muted share-disclosure">A SMART Health Link creates a secure, shareable QR code which allows another healthcare provider to access your vaccine history as selected in VaxHx. Creating this link encrypts and sends the immunization and patient information to a public SMART Health Link demonstration service. Anyone with access to the link or QR code may be able to view the information until the link expires.</p>
+      <p id="health-link-disclosure" class="muted share-disclosure">A SMART Health Link creates a secure, shareable QR code which allows another healthcare provider to access your vaccine history as selected in VaxHx. Creating this link encrypts and sends the immunization and patient information to a public SMART Health Link demonstration service. Anyone with access to the link or QR code may be able to view the information until the link expires.</p>
+      <section id="plain-text-disclosure" class="muted share-disclosure" aria-labelledby="privacy-reminder-heading" hidden>
+        <h3 id="privacy-reminder-heading">Privacy Reminder</h3>
+        <p>Your immunization records may contain personally identifiable information. Before sharing, make sure you are sending this information to a trusted recipient. Be aware that text messages, email, or other methods of communication may not provide adequate protection for sensitive health information.</p>
+      </section>
       <section id="plain-text-panel" class="share-panel" aria-label="Plain-text record" hidden>
         <label for="share-preview">Review the plain-text record</label>
         <textarea id="share-preview" readonly></textarea>
@@ -846,6 +852,8 @@
 
     // Shows one sharing option at a time without sending data for plain-text review.
     function showSharePanel(mode) {
+      document.getElementById("health-link-disclosure").hidden = mode === "plain";
+      document.getElementById("plain-text-disclosure").hidden = mode !== "plain";
       document.getElementById("plain-text-panel").hidden = mode !== "plain";
       document.getElementById("health-link-panel").hidden = mode !== "health";
       document.getElementById("show-plain-text").setAttribute("aria-expanded", String(mode === "plain"));
