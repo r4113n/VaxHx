@@ -115,6 +115,28 @@ VaxHx retrieves and displays information using read and search requests. It does
 
 ## Requirement 4 — Accurate and Understandable Information
 
+### User Interface Design
+
+VaxHx presents information in the following sections:
+
+- My Information
+- Immunization Summary
+- My Vaccine History
+
+In **My Vaccine History**, vaccinations are grouped by their vaccine code. Selecting a vaccine category opens its individual vaccination history. Records are ordered from most recent to oldest. When available in the FHIR resource, vaccine history includes vaccine name, administration date, and dose, series, and performer information.
+
+### Missing Information and Data Limitations
+
+VaxHx uses messages when information is missing or unavailable, such as `Name not recorded` or `Date not recorded`. Optional details are only displayed when available.
+
+If no matching immunizations are returned, VaxHx displays zero recorded immunizations under **Immunization Summary** and explains in **My Vaccine History** that the connected system has no matching immunization records.
+
+If the immunization search fails, VaxHx displays an error message while keeping the patient’s information visible.
+
+The **Immunization Summary** counts completed immunization records retrieved from the connected FHIR server. These records may not include every vaccination the patient has received.
+
+VaxHx does include reminders that connected healthcare systems may contain only part of the patient’sa immunization history.
+
 ## Requirement 5 — Responsible Development
 
 ### Synthetic Data
