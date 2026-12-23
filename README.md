@@ -115,13 +115,21 @@ VaxHx retrieves and displays information using read and search requests. It does
 
 #### Launch Type
 
-Standalone SMART on FHIR launch 
+VaxHx uses a standalone patient SMART app launch. The process begins when the user or patient selects **Sign in** on the VaxHx home page.
+
+VaxHx connects to the SMART Health IT sandbox using predefined server URL then requests patient context through the ` launch/patient `scope. 
+
+The sandbox establishes patient context and returns the selected patient’s ID during the patient authentication and authorization process. VaxHx uses that ID to retrieve the patient’s information and immunization records.
 
 #### FHIR Server Base URL
+
+VaxHx connects to the SMART Health IT R4 sandbox, which can be found in ` launch.html `.
 
 ```javascript
 var sandboxIss = “https://launch.smarthealthit.org/v/r4/sim/”
 ``` 
+
+The full URL also includes the sandbox settings and ` /fhir `which identifies the FHIR API. The FHIR Client SDK uses this URL to find the endpoints used to request authorization and exchange the authorization code for an access token. 
 
 #### Client ID 
 
