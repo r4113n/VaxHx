@@ -113,6 +113,55 @@ VaxHx retrieves and displays information using read and search requests. It does
 
 ## Requirement 3 — SMART Workflow and Settings
 
+#### Launch Type
+
+Standalone SMART on FHIR launch 
+
+#### FHIR Server Base URL
+
+```javascript
+var sandboxIss = “https://launch.smarthealthit.org/v/r4/sim/”
+``` 
+
+#### Client ID 
+
+```javascript
+clientId: "my_web_app"
+``` 
+
+#### Scopes 
+
+```javascript
+scope: "launch/patient openid fhirUser patient/Patient.read patient/Immunization.read"
+``` 
+
+#### Redirect URI 
+
+```javascript
+redirectUri: "index.html"
+```
+
+#### Starting Authorization 
+
+In ` launch.html `, 
+
+```javascript
+FHIR.oauth2.authorize({
+  clientId: "my_web_app",
+  scope: "launch/patient openid fhirUser patient/Patient.read patient/Immunization.read",
+  redirectUri: "index.html",
+  iss: sandboxIss
+})
+``` 
+
+#### Completing Authorization 
+
+In ` index.html `, 
+
+```javascript
+FHIR.oauth2.ready()
+``` 
+
 ## Requirement 4 — Accurate and Understandable Information
 
 ### User Interface Design
