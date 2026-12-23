@@ -133,11 +133,15 @@ The full URL also includes the sandbox settings and ` /fhir `which identifies th
 
 #### Client ID 
 
+VaxHx is a public browser application and does not use a client secret. The application uses a client ID to identify itself to the connected authorization server.
+
 ```javascript
 clientId: "my_web_app"
 ``` 
 
 #### Scopes 
+
+VaxHx requests permission to read Patient and Immunization FHIR resources from the patient in context. OpenID Connect supports user authentication. The connected authorization server may grant fewer permissions than requested.
 
 ```javascript
 scope: "launch/patient openid fhirUser patient/Patient.read patient/Immunization.read"
@@ -145,9 +149,13 @@ scope: "launch/patient openid fhirUser patient/Patient.read patient/Immunization
 
 #### Redirect URI 
 
+After the patient authorizes access, the connected authorization server redirects the browser to ` index.html ` with an authorization code.
+
 ```javascript
 redirectUri: "index.html"
 ```
+
+The full redirect URI is ` https://r4113n.github.io/VaxHx/index.html `. It must match the registered redirect URI, so the authorization code returns to the correct address.
 
 #### Starting Authorization 
 
