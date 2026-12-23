@@ -17,6 +17,7 @@ VaxHx connects to the SMART Health IT R4 sandbox using synthetic patient data. T
    2. Select the **Sign in** button in the upper-right corner *OR* the **Sign in** link in the middle of the page.
 2. On the **Patient Login** screen, select a synthetic patient from the dropdown and **Log in**.
    - The demonstration sandbox will accept any password for the selected synthetic patient.
+   - Select a test patient, such as ` Mr. Abdul Koepp ` or ` Mr. Bret Abdul Hayes `, to retrieve available immunization resources.
 4. **Authorize App Launch** by reviewing the requested permissions and select **Approve**.
 5. After a successful launch, the dashboard displays the following:
    - **My Information** displays the patient's name and date of birth.
@@ -58,6 +59,57 @@ VaxHx made the following changes from the forked application:
 View the VaxHx GitHub repository here: https://github.com/r4113n/VaxHx
 
 ## Requirement 2 — FHIR Data Retrieval and Use
+
+VaxHx connects to the SMART Health IT R4 sandbox and requests two FHIR R4 resource types.
+
+- **Patient** provides patient information, such as name, date of birth, and gender.
+- **Immunization** provides vaccine names, administration dates, and other available vaccination details.
+
+### Patient Retrieval
+
+After SMART authorization, VaxHx retrieves the signed-in patient's Patient resource using
+
+```javascript
+client.patient.read()
+```
+
+### Immunization Retrieval
+
+VaxHx uses the signed-in patient's ID to search for completed immunizations.
+
+```javascript
+var patientId = client.patient.id;
+```
+
+VaxHx uses the following to search for matching Immunizations:
+
+- `patient` to identify the signed-in patient.
+- `status=completed` to request completed immunizations.
+- `vaccine-code` to request codes from supported vaccine coding systems.
+
+The request is made through the authorized FHIR client.
+
+```javascript
+client.request(query)
+```
+
+The application also checks that returned resources are Immunization resources, have completed status, match the signed-in patient, and use a supported vaccine code.
+
+### Resource Relationships and Uses
+
+Each Immunization resource references the signed-in patient through `Immunization.patient`. The application checks the returned patient references before displaying the records.
+
+VaxHx uses the Patient and Immunization resource and their respective elements as follows:
+
+- `Patient.name` and `Patient.birthDate` display the patient's name and date of birth.
+- `Patient.gender` may be included when sharing a SMART Health Link.
+- `Immunization.patient` confirms the vaccination belongs to the signed-in patient.
+- `Immunization.status` identifies completed vaccination records and counts for *Immunization Summary*.
+- `Immunization.vaccineCode` identifies and groups vaccines by their codes.
+- `Immunization.occurrenceDateTime` helps sort vaccines from most recent to oldest.
+- `Immunization.doseQuantity`, `Immunization.protocolApplied`, and `Immunization.performer` provide dose, series, and performer information when available.
+
+VaxHx retrieves and displays information using read and search requests. It does not create, update, or delete FHIR resources.
 
 ## Requirement 3 — SMART Workflow and Settings
 
