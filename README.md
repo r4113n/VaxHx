@@ -145,7 +145,7 @@ VaxHx uses the synthetic patient data from the SMART Health IT R4 sandbox which 
 
 ### Secret Protection
 
-VaxHx uses a FHIR Client SDK to handle the authorization process including token exchange. Access tokens, passwords, and other sensitive credentials are not stored in the public GitHub repository or included in the application demonstration.
+The SMART Health IT sandbox handles the authentication process of the synthetic patient, so VaxHx does not collect or store usernames or passwords. The application uses the FHIR Client SDK to handle the authorization process to request permissions and exchange the authorization code for an access token. The FHIR Client SDK may temporarily store access tokens in the browser session, but VaxHx clears that when the patient signs out. Access tokens, passwords, and other sensitive credentials are not stored in the public GitHub repository or included in the application demonstration.
 
 ### Limitations
 
