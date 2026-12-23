@@ -1,28 +1,21 @@
 # VaxHx - My Record of Vaccines
 
-VaxHx is a standalone, patient-facing SMART on FHIR application that allows patients to retrieve, review, and share their immunization history from a connected healthcare provider. Visit VaxHx at https://r4113n.github.io/VaxHx/.
+VaxHx is a standalone, patient-facing SMART on FHIR application that allows patients to retrieve, review, and share their immunization history from a connected healthcare provider. 
 
 ## Launch Instructions
 
-VaxHx connects to the SMART Health IT R4 sandbox using synthetic patient data. The application automatically configures the SMART connection using the following settings.
-- Sandbox: SMART Health IT R4
-- Client ID: my_web_app
-- Redirect URI: https://r4113n.github.io/VaxHx/index.html
-- Launch mode: Patient Standalone
+VaxHx connects to the SMART Health IT R4 sandbox using synthetic patient data. The application automatically configures the SMART connection using settings which can be viewed in [Requirement 3 — SMART Workflow and Settings](#requirement-3—smart-workflow-and-settings). No manual configuration is required to launch the application.
 
-**No manual configuration is required to launch the application.**
-
-1. Open the URL and Sign In
-   1. Visit VaxHx at https://r4113n.github.io/VaxHx/
-   2. Select the **Sign in** button in the upper-right corner *OR* the **Sign in** link in the middle of the page.
+1. [Launch VaxHx](https://r4113n.github.io/VaxHx/) and Sign In
+   - Select the **Sign in** button in the upper-right corner *OR* the **Sign in** link in the middle of the page.
+   - URL: https://r4113n.github.io/VaxHx/  
 2. On the **Patient Login** screen, select a synthetic patient from the dropdown and **Log in**.
    - The demonstration sandbox will accept any password for the selected synthetic patient.
-   - Select a test patient, such as ` Mr. Abdul Koepp ` or ` Mr. Bret Abdul Hayes `, to retrieve available immunization resources.
+   - Select a test patient, such as ` Mr. Abdul Koepp ` or ` Mr. Bret Abdul Hayes `, to retrieve available immunization resources. 
 4. **Authorize App Launch** by reviewing the requested permissions and select **Approve**.
 5. After a successful launch, the dashboard displays the following:
    - **My Information** displays the patient's name and date of birth.
    - **Immunization Summary** summarizes the total number of matching completed immunization records retrieved from the connected FHIR server.
-     - Some sandbox patients may have no matching immunization records.
    - **My Vaccine History** categorizes vaccines by name and sorts by administration date, most recent first.
      1. Select a vaccine category to view all recorded vaccination events associated with that category.
      2. Select **Back to vaccine types** to return to the category list.
@@ -37,63 +30,35 @@ VaxHx connects to the SMART Health IT R4 sandbox using synthetic patient data. T
 
 ### Purpose and Intended Users
 
-VaxHx opens the door for people to access their health information from their healthcare providers. We promote health information portability by providing a convenient way for users to share their immunization histories and support them to make better-informed healthcare decisions through education and resources. VaxHx is designed for patients and parents who want to:
+VaxHx helps patients retrieve, review, and share their immunization history in convenient and accessible way. VaxHx encourages patients to take a more active role in managing their health information and making informed healthcare decisions. VaxHx is designed for patients and parents who want to:
 
-- Review available vaccination records with details including date administered
+- Review available vaccination records with details such as administration date 
 - Share immunization information with a healthcare provider, employer, or educational institution
 - Reduce the need to manually update a vaccination history
   
 ### Changes From the Starter Application
 
-VaxHx is developed from a forked repository on GitHub. The starter application demonstrated SMART on FHIR patient authorization, basic Patient and Observation resource retrieval, and IPS bundles with SMART Health Links.
+VaxHx is developed from a forked repository on GitHub. The starter application demonstrated standalone patient SMART on FHIR app launch, basic Patient and Observation resource retrieval, and IPS bundles with SMART Health Links.
 
-VaxHx made the following changes from the forked application:
-
-- Immunization resource retrieval
-- A branded patient-facing interface with immunization summary and vaccine history
-- Dose, series, and performer details when available
-- SMART Health Link creates an Immunization bundle 
-- Plain-text record sharing
-- Educational resources linked to an external page
-  
-View the VaxHx GitHub repository here: https://github.com/r4113n/VaxHx
+VaxHx added Immunization resource retrieval, a branded patient-facing interface, plain-text record sharing, a custom bundle for the SMART Health Link, and connected resources. VaxHx displays patient and immunization information in a clear, meaningful way to the patient.
 
 ## Requirement 2 — FHIR Data Retrieval and Use
 
 VaxHx connects to the SMART Health IT R4 sandbox and requests two FHIR R4 resource types.
 
-- **Patient** provides patient information, such as name, date of birth, and gender.
-- **Immunization** provides vaccine names, administration dates, and other available vaccination details.
+### Patient Resource 
 
-### Patient Retrieval
+- The Patient resource provides patient information, such as name, date of birth, and gender.
+- After SMART authorization, VaxHx retrieves the signed-in patient's Patient resource using ` client.patient.read() `
 
-After SMART authorization, VaxHx retrieves the signed-in patient's Patient resource using
+### Immunization Resource 
 
-```javascript
-client.patient.read()
-```
-
-### Immunization Retrieval
-
-VaxHx uses the signed-in patient's ID to search for completed immunizations.
-
-```javascript
-var patientId = client.patient.id;
-```
-
-VaxHx uses the following to search for matching Immunizations:
-
-- `patient` to identify the signed-in patient.
-- `status=completed` to request completed immunizations.
-- `vaccine-code` to request codes from supported vaccine coding systems.
-
-The request is made through the authorized FHIR client.
-
-```javascript
-client.request(query)
-```
-
-The application also checks that returned resources are Immunization resources, have completed status, match the signed-in patient, and use a supported vaccine code.
+- Immunization resources provide vaccine names, administration dates, and other available vaccination details.
+- VaxHx uses the signed-in patient's ID, ` var patientId = client.patient.id; `, to build an Immunization query that is sent through ` client.request(query) ` using the following search parameters:
+  - `patient` to identify the signed-in patient.
+  - `status=completed` to request completed immunizations.
+  - `vaccine-code` to request codes from supported vaccine coding systems.
+- VaxHx checks that the returned resources are Immunization resources, have a completed status, match the signed-in patient, and use a supported vaccine code. 
 
 ### Resource Relationships and Uses
 
@@ -113,7 +78,7 @@ VaxHx retrieves and displays information using read and search requests. It does
 
 ## Requirement 3 — SMART Workflow and Settings
 
-#### Launch Type
+### Launch Type
 
 VaxHx uses a standalone patient SMART app launch. The process begins when the user or patient selects **Sign in** on the VaxHx home page.
 
@@ -121,7 +86,7 @@ VaxHx connects to the SMART Health IT sandbox using predefined server URL then r
 
 The sandbox establishes patient context and returns the selected patient’s ID during the patient authentication and authorization process. VaxHx uses that ID to retrieve the patient’s information and immunization records.
 
-#### FHIR Server Base URL
+### FHIR Server Base URL
 
 VaxHx connects to the SMART Health IT R4 sandbox, which can be found in ` launch.html `.
 
@@ -131,7 +96,7 @@ var sandboxIss = “https://launch.smarthealthit.org/v/r4/sim/”
 
 The full URL also includes the sandbox settings and ` /fhir `which identifies the FHIR API. The FHIR Client SDK uses this URL to find the endpoints used to request authorization and exchange the authorization code for an access token. 
 
-#### Client ID 
+### Client ID 
 
 VaxHx is a public browser application and does not use a client secret. The application uses a client ID to identify itself to the connected authorization server.
 
@@ -139,7 +104,7 @@ VaxHx is a public browser application and does not use a client secret. The appl
 clientId: "my_web_app"
 ``` 
 
-#### Scopes 
+### Scopes 
 
 VaxHx requests permission to read Patient and Immunization FHIR resources from the patient in context. OpenID Connect supports user authentication. The connected authorization server may grant fewer permissions than requested.
 
@@ -147,7 +112,7 @@ VaxHx requests permission to read Patient and Immunization FHIR resources from t
 scope: "launch/patient openid fhirUser patient/Patient.read patient/Immunization.read"
 ``` 
 
-#### Redirect URI 
+### Redirect URI 
 
 After the patient authorizes access, the connected authorization server redirects the browser to ` index.html ` with an authorization code.
 
@@ -157,7 +122,7 @@ redirectUri: "index.html"
 
 The full redirect URI is ` https://r4113n.github.io/VaxHx/index.html `. It must match the registered redirect URI, so the authorization code returns to the correct address.
 
-#### Starting Authorization 
+### Starting Authorization 
 
 In ` launch.html `, 
 
@@ -170,7 +135,7 @@ FHIR.oauth2.authorize({
 })
 ``` 
 
-#### Completing Authorization 
+### Completing Authorization 
 
 In ` index.html `, 
 
@@ -192,15 +157,11 @@ In **My Vaccine History**, vaccinations are grouped by their vaccine code. Selec
 
 ### Missing Information and Data Limitations
 
-VaxHx uses messages when information is missing or unavailable, such as `Name not recorded` or `Date not recorded`. Optional details are only displayed when available.
-
-If no matching immunizations are returned, VaxHx displays zero recorded immunizations under **Immunization Summary** and explains in **My Vaccine History** that the connected system has no matching immunization records.
+VaxHx uses messages when information is missing or unavailable, such as `Name not recorded` or `Date not recorded`. If no matching immunizations are returned, VaxHx displays zero recorded immunizations and explains that the connected system has no matching immunization records.
 
 If the immunization search fails, VaxHx displays an error message while keeping the patient’s information visible.
 
-The **Immunization Summary** counts completed immunization records retrieved from the connected FHIR server. These records may not include every vaccination the patient has received.
-
-VaxHx does include reminders that connected healthcare systems may contain only part of the patient’sa immunization history.
+The **Immunization Summary** only counts completed immunization records retrieved from the connected FHIR server, so the records may not include *every* vaccination the patient has received. The app does remind patients that connected healthcare systems may contain only part of their immunization history.
 
 ## Requirement 5 — Responsible Development
 
@@ -230,7 +191,9 @@ Depending on the patient's selection and available data, the shared record can i
 
 The application's digital sharing feature can help reduce paperwork, manual data entry, and human error. 
 
-Potential future improvements include:
+### Future Improvements
+
+Potential future improvements of VaxHx include:
 
 - Expanded control over which immunization records are shared, such as selecting the most recent dose of each vaccine while including all doses that complete a vaccine series.
 - Connect to multiple healthcare providers to deliver a more comprehensive immunization history.
