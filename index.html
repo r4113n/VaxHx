@@ -885,8 +885,8 @@
         }
       });
 
-      // Exclude identifiers labeled as Social Security numbers from the shared
-      // copy. Keep other identifiers as supplied by the sandbox.
+      // Exclude Social Security, driver's license and passport identifiers
+      // from the shared copy. Keep other identifiers as supplied.
       if (Array.isArray(signedInPatient.identifier)) {
         var safeIdentifiers = signedInPatient.identifier.filter(function (identifier) {
           if (!identifier) { return false; }
@@ -894,17 +894,22 @@
           if (system === "http://hl7.org/fhir/sid/us-ssn"
             || system === "https://hl7.org/fhir/sid/us-ssn"
             || system === "urn:oid:2.16.840.1.113883.4.1") { return false; }
+          if (/(^|[\/_-])(passport|drivers?-license|drivers?-licence)([\/_-]|$)/i.test(system)) {
+            return false;
+          }
           var type = identifier.type || {};
-          var isSsnLabel = function (label) {
-            return typeof label === "string" && /social\s+security|\bssn\b/i.test(label);
+          var isSensitiveLabel = function (label) {
+            return typeof label === "string"
+              && /social\s+security|\bssn\b|passport|driv(?:er|ers)['’]?\s+licen[cs]e/i.test(label);
           };
-          if (isSsnLabel(type.text)) { return false; }
+          if (isSensitiveLabel(type.text)) { return false; }
           return !(Array.isArray(type.coding) ? type.coding : []).some(function (coding) {
             if (!coding) { return false; }
             var codingSystem = (coding.system || "").toLowerCase().replace(/\/$/, "");
-            return (coding.code === "SS" && (codingSystem === "http://terminology.hl7.org/codesystem/v2-0203"
-              || codingSystem === "http://hl7.org/fhir/v2/0203"))
-              || isSsnLabel(coding.display);
+            var isV2 = codingSystem === "http://terminology.hl7.org/codesystem/v2-0203"
+              || codingSystem === "http://hl7.org/fhir/v2/0203";
+            return (isV2 && ["SS", "DL", "PPN"].indexOf(coding.code) !== -1)
+              || isSensitiveLabel(coding.display);
           });
         });
         if (safeIdentifiers.length) {
