@@ -78,53 +78,23 @@ VaxHx retrieves and displays information using read and search requests. It does
 
 ## Requirement 3 — SMART Workflow and Settings
 
-### Launch Type
+### 1. Launch Type and Server Discovery
 
-VaxHx uses a standalone patient SMART app launch. The process begins when the user or patient selects **Sign in** on the VaxHx home page.
+VaxHx uses a standalone patient SMART on FHIR launch. The application uses the FHIR Client JavaScript library (` fhirclient@3.0.1 `) to manage the authorization process, which begins when the patient selects **Sign in** on the VaxHx home page.
 
-VaxHx connects to the SMART Health IT sandbox using predefined server URL then requests patient context through the ` launch/patient `scope. 
-
-The sandbox establishes patient context and returns the selected patient’s ID during the patient authentication and authorization process. VaxHx uses that ID to retrieve the patient’s information and immunization records.
-
-### FHIR Server Base URL
-
-VaxHx connects to the SMART Health IT R4 sandbox, which can be found in ` launch.html `.
+VaxHx then uses the SDK to connect to the SMART Health IT R4 sandbox using the predefined sandbox URL found in ` launch.html `.
 
 ```javascript
-var sandboxIss = “https://launch.smarthealthit.org/v/r4/sim/”
-``` 
-
-The full URL also includes the sandbox settings and ` /fhir `which identifies the FHIR API. The FHIR Client SDK uses this URL to find the endpoints used to request authorization and exchange the authorization code for an access token. 
-
-### Client ID 
-
-VaxHx is a public browser application and does not use a client secret. The application uses a client ID to identify itself to the connected authorization server.
-
-```javascript
-clientId: "my_web_app"
-``` 
-
-### Scopes 
-
-VaxHx requests permission to read Patient and Immunization FHIR resources from the patient in context. OpenID Connect supports user authentication. The connected authorization server may grant fewer permissions than requested.
-
-```javascript
-scope: "launch/patient openid fhirUser patient/Patient.read patient/Immunization.read"
-``` 
-
-### Redirect URI 
-
-After the patient authorizes access, the connected authorization server redirects the browser to ` index.html ` with an authorization code.
-
-```javascript
-redirectUri: "index.html"
+var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
+  + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
+  + "/fhir";
 ```
 
-The full redirect URI is ` https://r4113n.github.io/VaxHx/index.html `. It must match the registered redirect URI, so the authorization code returns to the correct address.
+The FHIR Client SDK uses this URL to find the endpoints later used for requesting authorization and for the token exchange.
 
-### Starting Authorization 
+### 2. Starting Authorization
 
-In ` launch.html `, 
+VaxHx uses the FHIR Client SDK to start authorization.
 
 ```javascript
 FHIR.oauth2.authorize({
@@ -133,15 +103,24 @@ FHIR.oauth2.authorize({
   redirectUri: "index.html",
   iss: sandboxIss
 })
-``` 
+```
+- Client ID: VaxHx is a public browser application and does not use a client secret. The application uses a client ID to identify itself to the connected authorization server.
+- Scopes: VaxHx requests permission to read Patient and Immunization FHIR resources from the patient in context.
+  - ` launch/patient `: requests patient context
+  - ` openid `: OpenID Connect supports user authentication
+  - ` fhirUser `: requests the authenticated user's FHIR identity reference.
+  - ` patient/Patient.read ` and ` patient/Immunization.read `: requests permission to read and access Patient and Immunization FHIR resources
+- Redirect URI: The full redirect URI is https://r4113n.github.io/VaxHx/index.html. It tells the server where to redirect the browser after authorization. The full URL must match the registered address.
 
-### Completing Authorization 
+The connected authorization server may grant fewer permissions than requested.
 
-In ` index.html `, 
+The connected healthcare provider, or the SMART Health IT sandbox in this simulation, handles the patient authentication and permission approval. 
 
-```javascript
-FHIR.oauth2.ready()
-``` 
+### 3. Completing Authorization
+
+Once the patient approves access, the sandbox redirects the browser to VaxHx with an authorization code. VaxHx uses ` FHIR.oauth2.ready() ` to complete authorization and exchange the code for an access token.
+
+The sandbox also returns the selected patient's ID through the ` launch/patient ` request. VaxHx uses the authorized client to retrieve the patient's information and immunizations using the access token. Resource retrieval can be found under [Requirement 2 — FHIR Data Retrieval and Use](#requirement-2--fhir-data-retrieval-and-use).
 
 ## Requirement 4 — Accurate and Understandable Information
 
