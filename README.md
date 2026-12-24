@@ -15,7 +15,7 @@ VaxHx connects to the SMART Health IT R4 sandbox using synthetic patient data. T
 4. **Authorize App Launch** by reviewing the requested permissions and select **Approve**.
 5. After a successful launch, the dashboard displays the following:
    - **My Information** displays the patient's name and date of birth.
-   - **Immunization Summary** summarizes the total number of matching completed immunization records retrieved from the connected FHIR server.
+   - **Immunization Summary** is the total number of completed immunization records retrieved from the connected FHIR server.
    - **My Vaccine History** categorizes vaccines by name and sorts by administration date, most recent first.
      1. Select a vaccine category to view all recorded vaccination events associated with that category.
      2. Select **Back to vaccine types** to return to the category list.
@@ -32,9 +32,9 @@ VaxHx connects to the SMART Health IT R4 sandbox using synthetic patient data. T
 
 VaxHx helps patients retrieve, review, and share their immunization history in convenient and accessible way. VaxHx encourages patients to take a more active role in managing their health information and making informed healthcare decisions. VaxHx is designed for patients and parents who want to:
 
-- Review available vaccination records with details such as administration date 
-- Share immunization information with a healthcare provider, employer, or educational institution
+- Review available vaccination records with details such as dates and series information
 - Reduce the need to manually update a vaccination history
+- Easily share your immunization history when needed
   
 ### Changes From the Starter Application
 
