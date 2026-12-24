@@ -104,7 +104,7 @@ FHIR.oauth2.authorize({
   iss: sandboxIss
 })
 ```
-- Client ID: VaxHx is a public browser application and does not use a client secret. The application uses a client ID to identify itself to the connected authorization server.
+- Client ID: VaxHx is a public browser application and does not use a client secret. The application uses a client ID ` my_web_app ` to identify itself to the connected authorization server.
 - Scopes: VaxHx requests permission to read Patient and Immunization FHIR resources from the patient in context.
   - ` launch/patient `: requests patient context
   - ` openid `: OpenID Connect supports user authentication
