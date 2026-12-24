@@ -156,7 +156,7 @@ The SMART Health IT sandbox handles the authentication process of the synthetic 
 
 VaxHx is limited to the availability of the SMART sandbox and the synthetic patient data available. Immunization records may be incomplete or unavailable for some patients.
 
-The FHIR validator identified display-name discrepancies in the synthetic sandbox records. I reviewed the CDC’s CVX reference table and retained the original sandbox data to preserve its integrity. I also reviewed other validator messages, which included narrative recommendations and unrecognized sandbox metadata, but retained the original synthetic data. 
+I validated the VaxHx SMART Health Link bundle using the HL7 FHIR Validator with FHIR R4 (4.0.1), which found vaccine display-name discrepancies in the synthetic sandbox records, missing narrative warnings, and unrecognized sandbox metadata. When I validated the Patient resource against the US Core Patient Profile 6.1.0, no errors were reported. However, it did return one best practice warning about the missing narrative. I chose to retain the original synthetic data to preserve its integrity.
 
 Additionally, the SMART Health Link uses a public demonstration service and is intended for educational and testing purposes only. 
 
