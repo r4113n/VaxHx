@@ -136,11 +136,15 @@ In **My Vaccine History**, vaccinations are grouped by their vaccine code. Selec
 
 ### Missing Information and Data Limitations
 
-VaxHx uses messages when information is missing or unavailable, such as `Name not recorded` or `Date not recorded`. If no matching immunizations are returned, VaxHx displays zero recorded immunizations and explains that the connected system has no matching immunization records.
+If no matching immunizations are returned, VaxHx displays zero recorded immunizations in **Immunization Summary** and explains that the connected system has no matching immunization records under the **My Vaccine History** section.
+
+When key information is missing or unavailable such as patient name, date of birth, or immunization date, VaxHx uses messages such as `Name not recorded`, `Not recorded`, or `Date not recorded`, respectively. If the vaccine name is missing or unavailable, the app would use the available display name, description, or code, in that order. As a final fallback, the word *Vaccine* would be used as a placeholder.
+
+When immunization details including dose, series, and performer information are missing or unavailable, VaxHx leaves those details out with no message.
 
 If the immunization search fails, VaxHx displays an error message while keeping the patient’s information visible.
 
-The **Immunization Summary** only counts completed immunization records retrieved from the connected FHIR server, so the records may not include *every* vaccination the patient has received. The app does remind patients that connected healthcare systems may contain only part of their immunization history.
+The **Immunization Summary** only counts completed immunization records retrieved from the connected FHIR server, so the records may not include every vaccination the patient has received. The app does remind patients that connected healthcare systems may contain only part of their immunization history.
 
 ## Requirement 5 — Responsible Development
 
